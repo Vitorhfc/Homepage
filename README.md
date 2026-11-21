@@ -47,8 +47,10 @@ projects/
 | `/biblia/tabela` | tabela editável | `biblia/tabela.html` | `biblia` |
 
 Todas as rotas usam `loadComponent`, então `links` e `biblia` só baixam quando a tela é
-aberta. No build de produção: **246.99 kB** inicial (67.70 kB comprimido), com 35.35 kB de
-`links` e 46.42 kB de `biblia` em chunks lazy.
+aberta. No build de produção: **254.69 kB** inicial (70.38 kB comprimido), com 35.08 kB de
+`links` e 46.22 kB de `biblia` em chunks lazy. Os ~7,7 kB a mais no inicial são `core`, que
+o [app.config.ts](projects/app/src/app/app.config.ts) importa de forma estática para apontar
+as planilhas.
 
 ## Isolamento imposto pelo compilador
 
