@@ -5,20 +5,27 @@
    (loadComponent), então nada de links/ nem de biblia/ pesa no
    carregamento inicial.
 
-   É aqui que o app aponta as planilhas, e só aqui: os valores vêm de
-   environments/secrets.ts (fora do repositório), e os tokens +
-   providers ficam em core justamente para que este arquivo não precise
-   importar nenhuma lib de tela. Importar `provideLinksSheet` de 'links'
-   aqui puxaria a lib inteira para o bundle inicial — foi o que aconteceu
-   uma vez, e o initial passou de 246 kB para 335 kB com as rotas lazy
-   virando 300 bytes de nada.
+   Não há provider de planilha aqui de propósito: o endereço das
+   planilhas é informado pelo usuário na tela /config e fica no
+   localStorage dele (core → SheetsStore). Assim o repositório pode ser
+   publicado sem credencial nenhuma.
+
+   Para um build que já nasça apontado para uma planilha — CI, teste,
+   uma homepage só sua — os providers continuam existindo, e vêm de
+   core justamente para não puxar as libs para o bundle inicial:
+
+     import { provideLinksSheet, provideBibliaSheet } from 'core';
+     providers: [
+       …,
+       provideLinksSheet({ sheetId: '…', appsScriptUrl: '…', token: '…' }),
+       provideBibliaSheet('…'),
+     ]
+
+   Isso é semente: o que estiver salvo em /config tem prioridade.
    ============================================================ */
 
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
-import { provideBibliaSheet, provideLinksSheet } from 'core';
-
-import { BIBLIA_APP, LINKS_SHEET_CONFIG } from '../environments/secrets';
 
 import { routes } from './app.routes';
 
@@ -26,7 +33,5 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
-    provideLinksSheet(LINKS_SHEET_CONFIG),
-    provideBibliaSheet(BIBLIA_APP),
   ],
 };

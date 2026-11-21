@@ -70,6 +70,9 @@
     @if (status()) {
       <p class="status" [class.err]="!!store.error()">{{ status() }}</p>
     }
+    @if (store.semConfig()) {
+      <p><a class="cta" routerLink="/config">Configurar planilha</a></p>
+    }
 
     <div class="grid" [style.--s]="tamanho()">
       @for (i of visiveis(); track i.row; let n = $index) {
@@ -126,4 +129,7 @@
   <button class="fab" type="button" title="Aumentar blocos" [class.dim]="sizeIdx() === sizes.length - 1" (click)="maior()">
     +<span>Aumentar</span>
   </button>
+  <a class="fab" routerLink="/config" title="Configurar as planilhas">
+    <app-icon name="gear"></app-icon><span>Configuração</span>
+  </a>
 </div>

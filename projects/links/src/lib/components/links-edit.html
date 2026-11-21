@@ -3,8 +3,8 @@
 <div class="ed">
   @if (!store.canWrite()) {
     <p class="status">
-      Para editar, preencha <code>appsScriptUrl</code> e <code>token</code> em
-      <code>projects/app/src/environments/secrets.ts</code>.
+      Sem endereço de escrita configurado — dá para ver a planilha, mas não editá-la.
+      <a class="cta" routerLink="/config">Configurar planilha</a>
     </p>
   } @else {
     <div class="editor-grid">

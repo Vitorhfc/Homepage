@@ -10,7 +10,7 @@
    ============================================================ */
 
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { LocalCache, MSG_OFFLINE } from 'core';
+import { LocalCache, MSG_OFFLINE, SheetsStore } from 'core';
 import { LinkDraft, LinkItem, buildGroups } from './model';
 import { LinksApi } from './links-api';
 
@@ -22,6 +22,7 @@ export interface LoadOutcome {
 @Injectable({ providedIn: 'root' })
 export class LinksStore {
   private readonly api = inject(LinksApi);
+  private readonly sheets = inject(SheetsStore);
   private readonly cache = new LocalCache<LinkItem[]>({
     key: 'links_cache_v2',
     legacyArray: true,
@@ -38,6 +39,9 @@ export class LinksStore {
   readonly syncMsg = signal('');
 
   readonly canWrite = this.api.canWrite;
+
+  /** Nada apontado em /config: a tela oferece o caminho da configuração. */
+  readonly semConfig = computed(() => !this.sheets.configurado());
 
   /** Idade do cache — usada pelo agendador de renovação. */
   readonly age = () => this.cache.age();

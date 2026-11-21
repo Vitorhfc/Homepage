@@ -43,7 +43,10 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 
-# Segredos locais — nunca versionar. O modelo é secrets.example.ts.
+# Segredos locais. As planilhas são configuradas na tela /config e
+# ficam no localStorage do navegador, então não há arquivo de credencial
+# para versionar — estas linhas são só uma rede de proteção para quem
+# preferir usar .env ou recriar um secrets.ts.
 /projects/app/src/environments/secrets.ts
 .env
 .env.*

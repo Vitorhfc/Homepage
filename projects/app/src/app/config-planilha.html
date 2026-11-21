@@ -1,0 +1,103 @@
+<app-bg></app-bg>
+
+<div class="fab-top">
+  <a class="fab" routerLink="/" title="Voltar ao início">
+    <app-icon name="back"></app-icon><span>Início</span>
+  </a>
+</div>
+
+<div class="ed">
+  <div class="box">
+    <h2>Planilhas</h2>
+
+    <p class="tip">
+      O que for digitado aqui fica guardado <b>só neste navegador</b> (localStorage, chave
+      <code>homepage_planilha_v1</code>) e vale na hora, sem reiniciar o app. Publicado, o
+      projeto não traz endereço nenhum — cada pessoa aponta para a própria planilha.
+    </p>
+
+    <label for="c-sheet">Planilha de links — cole o endereço inteiro</label>
+    <input
+      id="c-sheet"
+      type="text"
+      autocomplete="off"
+      spellcheck="false"
+      [value]="f().sheetId"
+      (input)="campo('sheetId', $any($event.target).value)"
+      placeholder="https://docs.google.com/spreadsheets/d/…/edit"
+    />
+    <p class="tip">
+      Tanto faz o ID puro ou a URL completa: só o trecho depois de <code>/d/</code> é guardado.
+    </p>
+
+    <label for="c-exec">Escrita na planilha de links — Web App do Apps Script</label>
+    <input
+      id="c-exec"
+      type="text"
+      autocomplete="off"
+      spellcheck="false"
+      [value]="f().appsScriptUrl"
+      (input)="campo('appsScriptUrl', $any($event.target).value)"
+      placeholder="https://script.google.com/macros/s/…/exec"
+    />
+    <p class="tip">Deixe vazio para uma homepage somente leitura.</p>
+
+    <label for="c-token">Token do <code>Code.gs</code></label>
+    <div class="inline">
+      <input
+        id="c-token"
+        [type]="tokenVisivel() ? 'text' : 'password'"
+        autocomplete="off"
+        spellcheck="false"
+        [value]="f().token"
+        (input)="campo('token', $any($event.target).value)"
+        placeholder="mesma constante TOKEN do script"
+      />
+      <button
+        class="ibtn"
+        type="button"
+        [title]="tokenVisivel() ? 'Esconder o token' : 'Mostrar o token'"
+        (click)="tokenVisivel.set(!tokenVisivel())"
+      >
+        <app-icon [name]="tokenVisivel() ? 'eye-off' : 'eye'"></app-icon>
+      </button>
+    </div>
+
+    <label for="c-biblia">Textos bíblicos — Web App do Apps Script</label>
+    <input
+      id="c-biblia"
+      type="text"
+      autocomplete="off"
+      spellcheck="false"
+      [value]="f().biblia"
+      (input)="campo('biblia', $any($event.target).value)"
+      placeholder="https://script.google.com/macros/s/…/exec"
+    />
+
+    <div class="acoes">
+      <button class="b" type="button" [disabled]="!podeSalvar()" (click)="salvar()">Salvar</button>
+      <button class="b ghost" type="button" [disabled]="sondando()" (click)="testar()">
+        {{ sondando() ? 'Testando…' : 'Testar conexão' }}
+      </button>
+      <button class="b ghost" type="button" (click)="voltar()">Ver a homepage</button>
+      <button class="b danger" type="button" (click)="limpar()">Apagar deste navegador</button>
+    </div>
+
+    <p class="estado">
+      <span class="ponto" [class.on]="sheetsOk()"></span>{{ rotuloOrigem() }}
+    </p>
+
+    @if (salvo()) {
+      <p class="status salvo">{{ salvo() }}</p>
+    }
+    @if (erro()) {
+      <p class="status err">{{ erro() }}</p>
+    }
+    @if (sonda(); as s) {
+      <ul class="sonda">
+        <li>Planilha de links: {{ s.links }}</li>
+        <li>Textos bíblicos: {{ s.biblia }}</li>
+      </ul>
+    }
+  </div>
+</div>

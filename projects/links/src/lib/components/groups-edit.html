@@ -4,8 +4,8 @@
   <div class="ed-grupo">
     @if (!store.canWrite()) {
       <p class="status">
-        Para editar, preencha <code>appsScriptUrl</code> e <code>token</code> em
-        <code>projects/app/src/environments/secrets.ts</code>.
+        Sem endereço de escrita configurado — dá para ver os grupos, mas não mudar a cor.
+        <a class="cta" routerLink="/config">Configurar planilha</a>
       </p>
     } @else {
       <div class="box">

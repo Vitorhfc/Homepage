@@ -5,6 +5,7 @@
    ============================================================ */
 
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { BackgroundComponent, startAutoRefresh } from 'core';
 import { BibliaStore } from '../biblia-store';
 import { ReadingRow, capitulo, cls, pct, proximo, tipo } from '../model';
@@ -13,7 +14,7 @@ import { ReadingRow, capitulo, cls, pct, proximo, tipo } from '../model';
   selector: 'biblia-hoje',
   templateUrl: './biblia-hoje.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BackgroundComponent],
+  imports: [RouterLink, BackgroundComponent],
 })
 export class BibliaHoje {
   readonly store = inject(BibliaStore);

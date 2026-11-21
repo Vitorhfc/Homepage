@@ -1,0 +1,51 @@
+/* ============================================================
+   CONFIG PLANILHA — só o que é desta tela.
+   A caixa, os campos e os botões vêm de styles/_components.scss, para
+   a tela ter exatamente a cara das outras de edição.
+   ============================================================ */
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.estado {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ponto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--danger);
+  flex: none;
+
+  &.on {
+    background: #57d9a3;
+  }
+}
+
+.status.salvo {
+  color: #57d9a3;
+}
+
+.sonda {
+  margin: 12px 0 0;
+  padding: 12px 14px 12px 30px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--glass);
+  font-size: 13px;
+  color: var(--muted);
+
+  li {
+    margin: 2px 0;
+  }
+}

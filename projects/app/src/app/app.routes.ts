@@ -7,8 +7,13 @@
    biblia/progresso    → /biblia/progresso
    biblia/tabela       → /biblia/tabela
 
-   Cada tela chega pela public-api da sua lib: o shell não conhece
-   arquivo nenhum de dentro de links/ nem de biblia/.
+   A sétima, /config, não existia antes: é onde o usuário informa os
+   endereços das planilhas, para o projeto poder ser publicado sem
+   credencial no código. Ela é a única tela do próprio app — as outras
+   seis chegam pela public-api das libs.
+
+   O import é relativo (./config-planilha), não de uma lib: o shell
+   continua sem conhecer arquivo nenhum de dentro de links/ nem biblia/.
    ============================================================ */
 
 import { Routes } from '@angular/router';
@@ -46,6 +51,11 @@ export const routes: Routes = [
         loadComponent: () => import('biblia').then((m) => m.BibliaTabela),
       },
     ],
+  },
+  {
+    path: 'config',
+    title: 'Configuração',
+    loadComponent: () => import('./config-planilha').then((m) => m.ConfigPlanilha),
   },
   { path: '**', redirectTo: '' },
 ];

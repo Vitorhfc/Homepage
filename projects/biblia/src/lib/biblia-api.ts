@@ -7,19 +7,23 @@
    Por isso leitura e escrita usam o mesmo caminho.
    ============================================================ */
 
-import { Injectable, inject } from '@angular/core';
-import { BIBLIA_URL, NO_SECRETS } from 'core';
+import { Injectable, computed, inject } from '@angular/core';
+import { PRECISA_CONFIG, SheetsStore } from 'core';
 import { ReadingRow, mapReadingRow } from './model';
 
 @Injectable({ providedIn: 'root' })
 export class BibliaApi {
-  private readonly url = inject(BIBLIA_URL);
+  private readonly sheets = inject(SheetsStore);
+
+  /** Lido a cada chamada: o que for salvo em /config vale na hora. */
+  private readonly url = computed(() => this.sheets.biblia());
 
   /** Chama o App da Web e devolve as linhas já normalizadas. */
   async call(action: string, data: Record<string, unknown> = {}): Promise<ReadingRow[]> {
-    if (!this.url) throw new Error(NO_SECRETS);
+    const url = this.url();
+    if (!url) throw new Error(PRECISA_CONFIG);
     const payload = encodeURIComponent(JSON.stringify({ action, ...data }));
-    const r = await fetch(`${this.url}?data=${payload}`);
+    const r = await fetch(`${url}?data=${payload}`);
     let j: { error?: string; rows?: Record<string, unknown>[] };
     try {
       j = (await r.json()) as typeof j;

@@ -7,12 +7,12 @@ uma lib por módulo. O `Homepage` original continua intacto; esta pasta é indep
 
 ```bash
 npm install
-cp projects/app/src/environments/secrets.example.ts projects/app/src/environments/secrets.ts
 npm start          # build:libs + ng serve app  →  http://localhost:4200
 npm run build      # build:libs + ng build app  →  dist/app
 ```
 
-Sem o `secrets.ts` preenchido o build não passa — ver
+Não precisa configurar nada para o projeto compilar e rodar: as planilhas são informadas na
+tela **`/config`**, por quem vai usar a homepage. Ver
 [Onde ficam a planilha e o token](#onde-ficam-a-planilha-e-o-token).
 
 `npm start` e `npm run build` **sempre** chamam `build:libs` antes
@@ -31,26 +31,28 @@ ligado**, os arquivos trocam de hash e a página passa a mostrar
 
 ```
 projects/
-  core/     util (texto, cor), LocalCache, startAutoRefresh, prefSignal, <app-bg>, <app-icon>
+  core/     util (texto, cor), LocalCache, startAutoRefresh, prefSignal, <app-bg>, <app-icon>,
+            SheetsStore (as planilhas configuráveis)
   links/    planilha de links + as 3 telas: dashboard, edição de links, edição de grupos
   biblia/   planilha "Textos Bíblicos" + as 3 telas: Hoje, Progresso, Tabela
-  app/      shell: rotas, <router-outlet>, styles.scss com os tokens globais
+  app/      shell: rotas, <router-outlet>, styles.scss com os tokens globais,
+            e a tela /config
 ```
 
-| Rota | Tela | Arquivo original | Lib |
+| Rota | Tela | Arquivo original | De onde vem |
 | --- | --- | --- | --- |
-| `/` | painel com busca, filtros, A–Z, tamanho | `index.html` | `links` |
-| `/editar/links` | CRUD de links | `edicao_links.html` | `links` |
-| `/editar/grupos` | cor por grupo | `edicao_grupo.html` | `links` |
-| `/biblia` | leitura de hoje | `biblia/index.html` | `biblia` |
-| `/biblia/progresso` | progresso por marcador/livro | `biblia/progresso.html` | `biblia` |
-| `/biblia/tabela` | tabela editável | `biblia/tabela.html` | `biblia` |
+| `/` | painel com busca, filtros, A–Z, tamanho | `index.html` | lib `links` |
+| `/editar/links` | CRUD de links | `edicao_links.html` | lib `links` |
+| `/editar/grupos` | cor por grupo | `edicao_grupo.html` | lib `links` |
+| `/biblia` | leitura de hoje | `biblia/index.html` | lib `biblia` |
+| `/biblia/progresso` | progresso por marcador/livro | `biblia/progresso.html` | lib `biblia` |
+| `/biblia/tabela` | tabela editável | `biblia/tabela.html` | lib `biblia` |
+| `/config` | endereços das planilhas | — (nova) | `app` |
 
 Todas as rotas usam `loadComponent`, então `links` e `biblia` só baixam quando a tela é
-aberta. No build de produção: **254.69 kB** inicial (70.38 kB comprimido), com 35.08 kB de
-`links` e 46.22 kB de `biblia` em chunks lazy. Os ~7,7 kB a mais no inicial são `core`, que
-o [app.config.ts](projects/app/src/app/app.config.ts) importa de forma estática para apontar
-as planilhas.
+aberta. No build de produção: **247.13 kB** inicial (67.72 kB comprimido) e, em chunks lazy,
+35.47 kB de `links`, 46.23 kB de `biblia` e 6.67 kB da própria `/config`. O inicial voltou a
+ser o mesmo de antes porque nada no shell importa lib de tela — nem para ler a configuração.
 
 ## Isolamento imposto pelo compilador
 
@@ -62,56 +64,61 @@ com uma sonda temporária em `projects/app/src/app/`:
 import { LinksApi } from 'links';                  // TS2305: has no exported member 'LinksApi'
 import { BibliaApi } from 'biblia';                // TS2305: has no exported member 'BibliaApi'
 import { toHex } from 'core/src/lib/util/color';   // TS2307: Cannot find module
+import { SheetsStore } from 'biblia';              // TS2305: has no exported member 'SheetsStore'
 ```
 
-Os três erros apareceram, o build parou, e a sonda foi apagada em seguida. É por isso que
+Os quatro erros apareceram, o build parou, e a sonda foi apagada em seguida. O terceiro prova
+o caminho curto — nada de `lib/` por dentro; o quarto prova o inverso: `SheetsStore` mora em
+`core` e nenhuma lib de tela reexporta o que não é dela. É por isso que
 `LinksApi` e `BibliaApi` ficam fora das public-apis de propósito — quem usa o módulo passa
 pelo store, que é quem mantém cache e aviso de sincronização.
 
 ## Onde ficam a planilha e o token
 
-**Nenhum valor real de planilha entra no repositório.** O token do Apps Script junto com a
-URL `/exec` deixa qualquer pessoa escrever na sua planilha, então ele mora fora do git:
+**Nenhum valor real de planilha existe no repositório — nem fora dele, em arquivo.** O token
+do Apps Script junto com a URL `/exec` deixa qualquer pessoa escrever na sua planilha, então
+nada disso é código: é dado do usuário, informado na tela **`/config`** e guardado no
+`localStorage` daquele navegador, na chave `homepage_planilha_v1`.
 
-```bash
-cp projects/app/src/environments/secrets.example.ts projects/app/src/environments/secrets.ts
-# e preencha sheetId, appsScriptUrl, token e BIBLIA_APP
-```
+É por isso que dá para publicar este projeto sem medo: clonado, ele compila, roda e abre com
+a tela vazia dizendo "nenhuma planilha configurada". Quem usa digita os próprios endereços e
+os dados continuam sendo só daquela pessoa.
 
-| Camada | Arquivo | Vai para o git? |
-| --- | --- | --- |
-| Valores reais | `projects/app/src/environments/secrets.ts` | **não** (`.gitignore`) |
-| Modelo com placeholders | `projects/app/src/environments/secrets.example.ts` | sim |
-| Ligação app → libs | `projects/app/src/app/app.config.ts` | sim |
-| Contrato (`LinksSheetConfig`, `LINKS_SHEET`, `BIBLIA_URL`, `provideLinksSheet`, `provideBibliaSheet`, `NO_SECRETS`) | `projects/core/src/lib/config/sheets.ts` | sim |
+| Camada | Onde |
+| --- | --- |
+| Tela onde se informa | `/config` → [projects/app/src/app/config-planilha.ts](projects/app/src/app/config-planilha.ts) |
+| Guarda e lê | `localStorage`, chave `homepage_planilha_v1` |
+| Fonte da verdade em memória | `SheetsStore` em [projects/core/src/lib/config/sheets.ts](projects/core/src/lib/config/sheets.ts) |
+| Quem consome | `LinksApi` e `BibliaApi` leem o sinal a cada chamada — salvar em `/config` vale na hora, sem recarregar |
 
-Sem `secrets.ts` o build quebra com `Cannot find module './environments/secrets'` — é
-proposital, para ninguém publicar o token por engano. Com o arquivo presente mas os campos
-vazios, as telas mostram `NO_SECRETS` em vez de chamar uma URL pela metade, e sem
-`appsScriptUrl` as telas de edição ficam bloqueadas em somente-leitura enquanto a leitura
-pela gviz continua funcionando.
-
-Os providers entram assim:
+Ordem de resolução: **localStorage → semente dos providers → vazio**. A semente existe para
+CI, teste e para um build que já nasça apontado para uma planilha; para isso, os providers
+ficam em `core` (não em `links`/`biblia`) exatamente pela razão de sempre — um import
+estático de uma lib de tela em `app.config.ts` puxaria a lib inteira para o bundle inicial, e
+as rotas `loadComponent` virariam 300 bytes de nada. Foi o que aconteceu uma vez, com o
+initial pulando para 335.84 kB; o histórico disso está no comentário do próprio arquivo.
 
 ```ts
 import { provideBibliaSheet, provideLinksSheet } from 'core';
-import { BIBLIA_APP, LINKS_SHEET_CONFIG } from '../environments/secrets';
 
 providers: [
   provideBrowserGlobalErrorListeners(),
   provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
-  provideLinksSheet(LINKS_SHEET_CONFIG),
-  provideBibliaSheet(BIBLIA_APP),
+  provideLinksSheet({ sheetId: '…', appsScriptUrl: '…', token: '…' }),
+  provideBibliaSheet('…'),
 ]
 ```
 
-**Por que os tokens estão em `core` e não em `links`/`biblia`.** `app.config.ts` roda antes
-do router, então um import estático de `links` ali puxa a lib inteira para o bundle inicial e
-as rotas `loadComponent` viram 300 bytes de nada. Foi exatamente o que aconteceu quando os
-providers ainda viviam nas libs: o initial pulou para 335.84 kB. Como "qual planilha usar" é
-contrato compartilhado e não detalhe de tela, os tokens foram movidos para
-`core/lib/config/sheets.ts` — o app importa só `core` (alguns kB), e `links`/`biblia`
-continuam lazy.
+Detalhes da tela: colar o endereço inteiro da planilha basta (só o trecho depois de `/d/` é
+guardado); **Testar conexão** faz uma leitura real e responde "N linhas" ou o motivo da falha,
+para ninguém salvar às cegas; o token tem botão de olho; **Apagar deste navegador** limpa a
+configuração e volta ao estado publicado.
+
+Uma ressalva honesta: `localStorage` é legível por qualquer pessoa com acesso ao navegador e
+por qualquer script rodando na mesma origem. Isso é estritamente melhor do que publicar o
+token no repositório, mas não é cofre — se a homepage for servida de uma origem onde você
+também roda código de terceiros, o token fica exposto do mesmo jeito. Para um uso pessoal,
+resolve.
 
 ## Cache e renovação automática
 

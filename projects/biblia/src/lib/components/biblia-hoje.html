@@ -1,8 +1,8 @@
 <main [class.ok]="flash()">
   @if (store.error()) {
     <p class="err">
-      Erro ao carregar: {{ store.error() }}<br />
-      Confira a URL do App da Web em <code>projects/app/src/environments/secrets.ts</code>.
+      Erro ao carregar: {{ store.error() }}
+      <a class="cta" routerLink="/config">Configurar planilha</a>
     </p>
   } @else {
     @if (atual(); as t) {
