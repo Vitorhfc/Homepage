@@ -7,11 +7,14 @@
    Fluxo, igual ao original: pinta o cache na hora e busca a planilha
    em segundo plano. Se a planilha não responder e já houver algo na
    tela, mostra o aviso de offline em vez de estourar erro.
+
+   Toda resposta do script — leitura ou escrita — regrava o cache, então
+   depois de um salvar a tela não precisa pedir a planilha de novo.
    ============================================================ */
 
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { LocalCache, MSG_OFFLINE, SheetsStore } from 'core';
-import { LinkDraft, LinkItem, buildGroups } from './model';
+import { LocalCache, MSG_OFFLINE, SheetsStore, type Linha } from 'core';
+import { LinkDraft, LinkItem, buildGroups, linkPayload, mapLinkRow } from './model';
 import { LinksApi } from './links-api';
 
 export interface LoadOutcome {
@@ -22,9 +25,9 @@ export interface LoadOutcome {
 @Injectable({ providedIn: 'root' })
 export class LinksStore {
   private readonly api = inject(LinksApi);
-  private readonly sheets = inject(SheetsStore);
+  private readonly config = inject(SheetsStore);
   private readonly cache = new LocalCache<LinkItem[]>({
-    key: 'links_cache_v2',
+    key: 'links_cache_v3',
     legacyArray: true,
   });
 
@@ -41,7 +44,7 @@ export class LinksStore {
   readonly canWrite = this.api.canWrite;
 
   /** Nada apontado em /config: a tela oferece o caminho da configuração. */
-  readonly semConfig = computed(() => !this.sheets.configurado());
+  readonly semConfig = computed(() => !this.config.configurado());
 
   /** Idade do cache — usada pelo agendador de renovação. */
   readonly age = () => this.cache.age();
@@ -60,11 +63,7 @@ export class LinksStore {
         const c = this.cache.read();
         if (c) this.items.set(c.items);
       }
-      const list = await this.api.get();
-      this.items.set(list);
-      this.cache.write(list);
-      this.error.set('');
-      this.syncMsg.set('');
+      this.set(await this.api.list());
       return { live: true };
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
@@ -77,31 +76,28 @@ export class LinksStore {
     }
   }
 
+  private set(linhas: Linha[]): void {
+    const list = linhas.map(mapLinkRow);
+    this.items.set(list);
+    this.cache.write(list);
+    this.error.set('');
+    this.syncMsg.set('');
+  }
+
   async add(data: LinkDraft): Promise<void> {
-    await this.api.add(data);
-    await this.load(true);
+    this.set(await this.api.escrever('add', { data: linkPayload(data) }));
   }
 
   async update(row: number, data: LinkDraft): Promise<void> {
-    await this.api.update(row, data);
-    await this.load(true);
+    this.set(await this.api.escrever('update', { row, data: linkPayload(data) }));
   }
 
   async remove(row: number): Promise<void> {
-    await this.api.remove(row);
-    await this.load(true);
+    this.set(await this.api.escrever('delete', { row }));
   }
 
-  /**
-   * Grava a cor em todo o grupo e mantém o cache em sincronia, para a
-   * próxima tela abrir já com ela — igual ao forEach que recalculava
-   * `items[].cor` no script antigo.
-   */
+  /** Grava a cor em todas as linhas do grupo. */
   async setGroupColor(categoria: string, cor: string): Promise<void> {
-    await this.api.setGroupColor(categoria, cor);
-    const atualizados = this.items().map((i) => (i.categoria === categoria ? { ...i, cor } : i));
-    this.items.set(atualizados);
-    this.cache.write(atualizados);
-    await this.load(true);
+    this.set(await this.api.escrever('groupcolor', { categoria, cor }));
   }
 }

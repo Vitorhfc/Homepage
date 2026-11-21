@@ -1,36 +1,28 @@
 /* ============================================================
-   BIBLIA API — transporte com o App da Web da planilha de leitura
-   Portado de biblia/js/js_api.js.
+   BIBLIA API — a aba HISTORICOLEITURA vista de dentro da lib.
 
-   Transporte idêntico ao projeto original: GET com o payload em
-   ?data= — o Apps Script redireciona o POST e perderia o corpo.
-   Por isso leitura e escrita usam o mesmo caminho.
+   O transporte é contrato compartilhado e mora em core (SheetsClient):
+   URL, token, `aba`, o `_row` da resposta e o POST sem preflight. Antes
+   a biblília tinha um App da Web próprio e chamava com ?data={"action":…}
+   sem token; agora é a mesma planilha dos links, só em outra aba.
    ============================================================ */
 
-import { Injectable, computed, inject } from '@angular/core';
-import { PRECISA_CONFIG, SheetsStore } from 'core';
-import { ReadingRow, mapReadingRow } from './model';
+import { Injectable, inject } from '@angular/core';
+import { ABA_LEITURA, SheetsClient, type Linha } from 'core';
 
 @Injectable({ providedIn: 'root' })
 export class BibliaApi {
-  private readonly sheets = inject(SheetsStore);
+  private readonly sheets = inject(SheetsClient);
 
-  /** Lido a cada chamada: o que for salvo em /config vale na hora. */
-  private readonly url = computed(() => this.sheets.biblia());
+  /** false quando não há URL de escrita: a tela de tabela fica bloqueada. */
+  readonly canWrite = this.sheets.podeEscrever;
 
-  /** Chama o App da Web e devolve as linhas já normalizadas. */
-  async call(action: string, data: Record<string, unknown> = {}): Promise<ReadingRow[]> {
-    const url = this.url();
-    if (!url) throw new Error(PRECISA_CONFIG);
-    const payload = encodeURIComponent(JSON.stringify({ action, ...data }));
-    const r = await fetch(`${url}?data=${payload}`);
-    let j: { error?: string; rows?: Record<string, unknown>[] };
-    try {
-      j = (await r.json()) as typeof j;
-    } catch {
-      throw new Error('resposta inválida do servidor');
-    }
-    if (j.error) throw new Error(j.error);
-    return (j.rows ?? []).map((x) => mapReadingRow(x, Number(x['row'])));
+  list(): Promise<Linha[]> {
+    return this.sheets.list(ABA_LEITURA);
+  }
+
+  /** add · update · delete. `corpo` traz `{ data }` e, nas edições, `{ row }`. */
+  escrever(acao: string, corpo: Record<string, unknown> = {}): Promise<Linha[]> {
+    return this.sheets.escrever(ABA_LEITURA, acao, corpo);
   }
 }

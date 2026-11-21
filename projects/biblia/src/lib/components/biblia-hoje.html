@@ -8,7 +8,12 @@
     @if (atual(); as t) {
       <p class="dia">Dia {{ dia() }}</p>
       <h1 class="livro">{{ t.nome }}</h1>
-      <p class="cap">capítulos {{ cap(t) }}</p>
+      <p class="cap">
+        capítulos {{ cap(t) }}
+        @if (lidas(t); as v) {
+          <span class="qtd">{{ v }}</span>
+        }
+      </p>
       <div class="meta">
         <span class="tag" [class]="cor(t)"><i></i>{{ rotulo(t) }}</span>
         <button class="btn" type="button" [disabled]="saving()" (click)="marcar(t.row)">

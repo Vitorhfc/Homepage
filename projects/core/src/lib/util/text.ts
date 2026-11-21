@@ -21,17 +21,29 @@ export function cmp(a: string, b: string): number {
   return String(a).localeCompare(String(b), 'pt-BR', { sensitivity: 'base', numeric: true });
 }
 
+/**
+ * `aaaa-mm-dd` sozinho é entendido por `new Date()` como meia-noite UTC, e em
+ * fuso atrás de Greenwich isso devolve o dia anterior. Data de planilha é só
+ * dia, sem hora, então o parse precisa ser local.
+ */
+function comoDiaLocal(v: string): Date | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+  if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const d = new Date(v);
+  return isNaN(d.getTime()) ? null : d;
+}
+
 /** Data da planilha para dd/mm/aaaa; devolve o texto como veio se não for data. */
 export function fmtDate(v: string): string {
   if (!v) return '';
-  const d = new Date(v);
-  return isNaN(d.getTime()) ? String(v) : d.toLocaleDateString('pt-BR');
+  const d = comoDiaLocal(String(v).trim());
+  return d ? d.toLocaleDateString('pt-BR') : String(v);
 }
 
 /** Data da planilha para o value de <input type="date"> (aaaa-mm-dd). */
 export function toInputDate(v: string | Date): string {
-  const d = new Date(v);
-  if (isNaN(d.getTime())) return '';
+  const d = v instanceof Date ? v : comoDiaLocal(String(v).trim());
+  if (!d || isNaN(d.getTime())) return '';
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
   return `${d.getFullYear()}-${m}-${day}`;

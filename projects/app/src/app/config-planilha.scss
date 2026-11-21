@@ -11,6 +11,57 @@
   margin-top: 18px;
 }
 
+/* rótulo + botão de ? na mesma linha, para o campo ficar logo abaixo */
+.rotulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+
+  label {
+    flex: 1;
+    margin: 0;
+  }
+}
+
+.q {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line);
+  transition: 0.2s;
+
+  &:hover {
+    color: var(--text);
+    background: var(--glass-hi);
+  }
+  &.on {
+    color: var(--bg);
+    background: var(--accent);
+    border-color: transparent;
+  }
+}
+
+.ajuda {
+  margin: 10px 0 0;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--glass);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
 .estado {
   display: flex;
   align-items: center;

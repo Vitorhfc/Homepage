@@ -16,23 +16,43 @@ export type IconName =
   | 'eye-off'
   | 'dice'
   | 'calendar'
-  | 'gear';
+  | 'gear'
+  | 'edit'
+  | 'refresh'
+  | 'plus'
+  | 'minus'
+  | 'sort'
+  | 'palette'
+  | 'help'
+  | 'alert';
 
 @Component({
   selector: 'app-icon',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
       @switch (name()) {
         @case ('search') {
-          <g stroke-width="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></g>
+          <g stroke-width="2">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </g>
         }
         @case ('go') {
           <g stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></g>
         }
         @case ('book') {
           <g stroke-width="1.9">
-            <path d="M12 6.4C10.6 5.1 8.6 4.5 6 4.5H3.6v12.9H6c2.6 0 4.6.6 6 1.9 1.4-1.3 3.4-1.9 6-1.9h2.4V4.5H18c-2.6 0-4.6.6-6 1.9Z" />
+            <path
+              d="M12 6.4C10.6 5.1 8.6 4.5 6 4.5H3.6v12.9H6c2.6 0 4.6.6 6 1.9 1.4-1.3 3.4-1.9 6-1.9h2.4V4.5H18c-2.6 0-4.6.6-6 1.9Z"
+            />
             <path d="M12 6.4v12.9" />
           </g>
         }
@@ -76,7 +96,56 @@ export type IconName =
         @case ('gear') {
           <g stroke-width="1.8">
             <circle cx="12" cy="12" r="3.2" />
-            <path d="M12 3v2.4M12 18.6V21M21 12h-2.4M5.4 12H3M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7M18.4 18.4l-1.7-1.7M7.3 7.3 5.6 5.6" />
+            <path
+              d="M12 3v2.4M12 18.6V21M21 12h-2.4M5.4 12H3M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7M18.4 18.4l-1.7-1.7M7.3 7.3 5.6 5.6"
+            />
+          </g>
+        }
+        @case ('edit') {
+          <g stroke-width="1.8">
+            <path d="M4 20h4.2L19 9.2a2.2 2.2 0 0 0-3.1-3.1L5 16.9V20Z" />
+            <path d="M14.5 7.5 17.6 10.6" />
+          </g>
+        }
+        @case ('refresh') {
+          <g stroke-width="1.9">
+            <path d="M20 11.5a8 8 0 1 1-2.4-5.7" />
+            <path d="M20 4v4.6h-4.6" />
+          </g>
+        }
+        @case ('plus') {
+          <g stroke-width="2.1"><path d="M12 5.5v13M5.5 12h13" /></g>
+        }
+        @case ('minus') {
+          <g stroke-width="2.1"><path d="M5.5 12h13" /></g>
+        }
+        @case ('sort') {
+          <g stroke-width="1.9">
+            <path d="M4 7h11M4 12h7.5M4 17h4.5" />
+            <path d="M18 5.5v13M18 18.5l-2.8-2.8M18 18.5l2.8-2.8" />
+          </g>
+        }
+        @case ('palette') {
+          <g stroke-width="1.8">
+            <path
+              d="M12 3.4a8.6 8.6 0 0 0 0 17.2c1.5 0 2-.9 2-1.8 0-1.5-1.4-1.6-1.4-2.9 0-1 .8-1.7 1.8-1.7h1.6a4.6 4.6 0 0 0 4.6-4.6c0-3.6-3.6-6.2-8.6-6.2Z"
+            />
+            <circle cx="8.1" cy="11.4" r="1.05" fill="currentColor" stroke="none" />
+            <circle cx="11.4" cy="7.9" r="1.05" fill="currentColor" stroke="none" />
+            <circle cx="15.6" cy="8.9" r="1.05" fill="currentColor" stroke="none" />
+          </g>
+        }
+        @case ('help') {
+          <g stroke-width="2">
+            <path d="M9.2 9.1a2.9 2.9 0 0 1 5.6 1.1c0 1.9-2.7 2.3-2.7 4.2" />
+            <circle cx="12.1" cy="17.5" r="1.05" fill="currentColor" stroke="none" />
+          </g>
+        }
+        @case ('alert') {
+          <g stroke-width="1.8">
+            <path d="M12 4.4 2.8 19.6h18.4L12 4.4Z" />
+            <path d="M12 10v4.3" />
+            <circle cx="12" cy="16.9" r="1" fill="currentColor" stroke="none" />
           </g>
         }
       }

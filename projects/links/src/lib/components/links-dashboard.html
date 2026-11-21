@@ -1,17 +1,44 @@
 <app-bg></app-bg>
 
-<!-- organização, canto superior esquerdo -->
+<!-- controles da tela: uma coluna no canto superior esquerdo, um embaixo do outro -->
 <div class="fab-left">
   <button class="fab" type="button" [title]="tituloSort()" (click)="alternarSort()">
-    <b [class.az]="modo() === 'grupo'">{{ glifoSort() }}</b><span>{{ rotuloSort() }}</span>
+    <app-icon name="sort"></app-icon><span>{{ rotuloSort() }}</span>
   </button>
-</div>
-
-<!-- textos bíblicos, canto superior direito -->
-<div class="fab-top">
   <a class="fab" routerLink="/biblia" title="Textos bíblicos">
     <app-icon name="book"></app-icon><span>Textos bíblicos</span>
   </a>
+  <a class="fab" routerLink="/editar/links" title="Editar os links da planilha">
+    <app-icon name="edit"></app-icon><span>Editar planilha</span>
+  </a>
+  <button class="fab" type="button" title="Recarregar agora" (click)="store.load(true)">
+    <app-icon name="refresh"></app-icon><span>Recarregar</span>
+  </button>
+  <a class="fab" routerLink="/config" title="Configurar o acesso à planilha">
+    <app-icon name="gear"></app-icon><span>Configurar planilha</span>
+  </a>
+</div>
+
+<!-- tamanho dos blocos: a única coisa que fica na direita -->
+<div class="fab-right">
+  <button
+    class="fab"
+    type="button"
+    title="Diminuir blocos"
+    [class.dim]="sizeIdx() === 0"
+    (click)="menor()"
+  >
+    <app-icon name="minus"></app-icon><span>Diminuir</span>
+  </button>
+  <button
+    class="fab"
+    type="button"
+    title="Aumentar blocos"
+    [class.dim]="sizeIdx() === sizes.length - 1"
+    (click)="maior()"
+  >
+    <app-icon name="plus"></app-icon><span>Aumentar</span>
+  </button>
 </div>
 
 <section>
@@ -33,33 +60,36 @@
       <button class="go" type="button" title="Pesquisar no Google" (click)="pesquisar()">
         <app-icon name="go"></app-icon>
       </button>
+
+      @if (temGrupos()) {
+        <button
+          class="ftog"
+          type="button"
+          [class.off]="!filtrosVisiveis()"
+          (click)="alternarFiltros()"
+          [title]="filtrosVisiveis() ? 'Ocultar os filtros' : 'Mostrar os filtros'"
+        >
+          <app-icon [name]="filtrosVisiveis() ? 'eye-off' : 'eye'"></app-icon>
+        </button>
+      }
     </div>
 
     <div class="hint"><kbd>Enter</kbd> pesquisar “<b>{{ textoBusca() }}</b>” no Google</div>
 
-    @if (temGrupos()) {
+    @if (temGrupos() && filtrosVisiveis()) {
       <div class="chips">
-        @if (filtrosVisiveis()) {
-          @for (c of chips(); track c.nome) {
-            <button class="chip" type="button" [class.on]="c.ativo" (click)="escolherChip(c.nome)">
-              @if (c.cor) {
-                <i class="dot" [style.--c]="c.cor"></i>
-              }
-              {{ c.nome }}
-            </button>
-          }
-        } @else if (corResumo(); as cor) {
-          <span class="chip resumo"><i class="dot" [style.--c]="cor"></i>{{ categoria() }}</span>
+        @for (c of chips(); track c.nome) {
+          <button class="chip" type="button" [class.on]="c.ativo" (click)="escolherChip(c.nome)">
+            @if (c.cor) {
+              <i class="dot" [style.--c]="c.cor"></i>
+            }
+            {{ c.nome }}
+          </button>
         }
-        <button
-          class="chip tog"
-          type="button"
-          (click)="alternarFiltros()"
-          [title]="filtrosVisiveis() ? 'Ocultar a fileira de filtros' : 'Mostrar a fileira de filtros'"
-        >
-          <app-icon [name]="filtrosVisiveis() ? 'eye-off' : 'eye'"></app-icon>
-          {{ filtrosVisiveis() ? 'Ocultar filtros' : 'Mostrar filtros' }}
-        </button>
+      </div>
+    } @else if (temGrupos() && corResumo(); as cor) {
+      <div class="chips">
+        <span class="chip resumo"><i class="dot" [style.--c]="cor"></i>{{ categoria() }}</span>
       </div>
     }
   </div>
@@ -67,11 +97,29 @@
   <main>
     <p class="sync">{{ store.syncMsg() }}</p>
 
-    @if (status()) {
-      <p class="status" [class.err]="!!store.error()">{{ status() }}</p>
-    }
     @if (store.semConfig()) {
-      <p><a class="cta" routerLink="/config">Configurar planilha</a></p>
+      <div class="estado">
+        <span class="ic"><app-icon name="gear"></app-icon></span>
+        <h2>Nenhuma planilha configurada</h2>
+        <p>
+          Informe o endereço da sua planilha e o Web App do Apps Script. Fica guardado só neste
+          navegador — nada é publicado junto com o projeto.
+        </p>
+        <a class="ir" routerLink="/config">
+          <app-icon name="gear"></app-icon>Configurar agora
+        </a>
+      </div>
+    } @else if (store.error()) {
+      <div class="estado err">
+        <span class="ic"><app-icon name="alert"></app-icon></span>
+        <h2>Não consegui ler a planilha</h2>
+        <p>{{ store.error() }}</p>
+        <button class="ir" type="button" (click)="store.load(true)">
+          <app-icon name="refresh"></app-icon>Tentar de novo
+        </button>
+      </div>
+    } @else if (status()) {
+      <p class="status">{{ status() }}</p>
     }
 
     <div class="grid" [style.--s]="tamanho()">
@@ -118,18 +166,3 @@
     </div>
   </main>
 </section>
-
-<!-- botões sutis, canto inferior esquerdo -->
-<div class="fabs">
-  <a class="fab" routerLink="/editar/links" title="Editar planilha"><b>✎</b><span>Editar planilha</span></a>
-  <button class="fab" type="button" title="Recarregar" (click)="store.load(true)">⟳<span>Recarregar</span></button>
-  <button class="fab" type="button" title="Diminuir blocos" [class.dim]="sizeIdx() === 0" (click)="menor()">
-    −<span>Diminuir</span>
-  </button>
-  <button class="fab" type="button" title="Aumentar blocos" [class.dim]="sizeIdx() === sizes.length - 1" (click)="maior()">
-    +<span>Aumentar</span>
-  </button>
-  <a class="fab" routerLink="/config" title="Configurar as planilhas">
-    <app-icon name="gear"></app-icon><span>Configuração</span>
-  </a>
-</div>

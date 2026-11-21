@@ -1,0 +1,18 @@
+# O Angular 21 (builder @angular/build:application) escreve o app em
+# dist/app/browser — o "browser" no meio é parte do layout, não um passo a
+# mais. Foi isso que derrubou o deploy: a pasta publicada estava sem ele.
+[build]
+  command = "npm run build"
+  publish = "dist/app/browser"
+
+# Angular 21.2 recusa Node velho (pede ^20.19 || ^22.12 || >=24), e o padrão da
+# imagem da Netlify não é garantia de nada. Mesmo número da máquina de quem mantém.
+[build.environment]
+  NODE_VERSION = "24"
+
+# Rotas do roteador (/biblia, /editar/links, /config) não são arquivos: sem
+# isto a Netlify responde 404 quando alguém abre ou recarrega uma delas.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

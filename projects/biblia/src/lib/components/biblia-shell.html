@@ -14,5 +14,17 @@
     <a routerLink="/biblia/tabela" routerLinkActive="on">Tabela</a>
   </nav>
 
-  <router-outlet />
+  @if (store.semConfig()) {
+    <div class="estado">
+      <span class="ic"><app-icon name="book"></app-icon></span>
+      <h2>Nenhuma planilha configurada</h2>
+      <p>
+        A fila de leitura é a aba HISTORICOLEITURA da sua planilha. Informe o endereço dela e o
+        Web App do Apps Script — fica guardado só neste navegador.
+      </p>
+      <a class="ir" routerLink="/config"><app-icon name="gear"></app-icon>Configurar agora</a>
+    </div>
+  } @else {
+    <router-outlet />
+  }
 </div>

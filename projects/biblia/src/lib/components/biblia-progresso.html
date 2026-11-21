@@ -22,7 +22,10 @@
     <div class="livros">
       @for (l of porLivro(); track l.nome) {
         <div class="box">
-          <h3>{{ l.nome }}<em>{{ l.lidos }} de {{ l.total }}</em></h3>
+          <h3>
+            {{ l.nome }}
+            <em>{{ l.lidos }} de {{ l.total }}@if (l.lidas) { · {{ l.lidas }} }</em>
+          </h3>
           <div class="bar"><span [style.width.%]="l.percentual"></span></div>
           <div class="chips">
             @for (c of l.capitulos; track c.nome) {

@@ -14,6 +14,7 @@ import {
   BackgroundComponent,
   IconComponent,
   NEUTRAL,
+  cmp,
   fmtDate,
   norm,
   randomColor,
@@ -22,7 +23,7 @@ import {
   todayISO,
   toInputDate,
 } from 'core';
-import { LinkDraft, ORDENADORES, SortMode } from '../model';
+import { LinkDraft, ORDENADORES, SortMode, dividirPaginas } from '../model';
 import { LinksStore } from '../links-store';
 
 /** Valor especial do <select> para "criar um grupo novo". */
@@ -38,6 +39,8 @@ interface FormState {
   grupo: string;
   novoNome: string;
   novaCor: string;
+  /** Páginas em que o card aparece, como se digita: `Início; Estudos`. */
+  paginas: string;
 }
 
 const FORM_VAZIO: FormState = {
@@ -49,6 +52,7 @@ const FORM_VAZIO: FormState = {
   grupo: '',
   novoNome: '',
   novaCor: '#8aa4ff',
+  paginas: '',
 };
 
 @Component({
@@ -115,6 +119,13 @@ export class LinksEdit {
     { valor: NOVO, rotulo: '＋ Novo grupo…' },
   ]);
 
+  /** Nomes de página já usados por algum link — servem de sugestão no campo. */
+  readonly paginasConhecidas = computed(() => {
+    const nomes = new Set<string>();
+    for (const i of this.store.items()) for (const p of i.paginas) nomes.add(p);
+    return [...nomes].sort(cmp);
+  });
+
   readonly titulo = computed(() => {
     const row = this.editingRow();
     return row === null ? 'Novo link' : `Editando linha ${row}`;
@@ -164,6 +175,7 @@ export class LinksEdit {
       grupo: i.categoria,
       novoNome: '',
       novaCor: i.cor || '#8aa4ff',
+      paginas: i.paginas.join('; '),
     });
     this.msg.set('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -207,6 +219,7 @@ export class LinksEdit {
         categoria: g.categoria,
         cor: g.cor,
         dt: this.form().dt,
+        paginas: dividirPaginas(this.form().paginas),
       };
       const row = this.editingRow();
       await (row === null ? this.store.add(data) : this.store.update(row, data));
@@ -238,7 +251,14 @@ export class LinksEdit {
   private podeRenovar(): boolean {
     if (this.editingRow() !== null) return false;
     const f = this.form();
-    if (f.nome.trim() || f.link.trim() || f.icone.trim() || f.descricao.trim() || f.novoNome.trim()) {
+    if (
+      f.nome.trim() ||
+      f.link.trim() ||
+      f.icone.trim() ||
+      f.descricao.trim() ||
+      f.novoNome.trim() ||
+      f.paginas.trim()
+    ) {
       return false;
     }
     const form = document.getElementById('form-link');

@@ -49,12 +49,10 @@
   app-icon {
     font-size: 15px;
   }
-  b.az {
-    font-size: 11.5px;
-    letter-spacing: 0.02em;
-  }
 }
-.fabs:hover .fab {
+.fabs:hover .fab,
+.fab-left:hover .fab,
+.fab-right:hover .fab {
   opacity: 0.6;
 }
 .fab:hover {
@@ -78,25 +76,41 @@
   top: 18px;
   z-index: 20;
 }
-/* ---------- canto SUPERIOR esquerdo ---------- */
-.fab-left {
+/* ---------- colunas do topo: controles à esquerda, tamanho à direita ----------
+   Cada botão mantém a própria largura (align-items: flex-start), senão a
+   coluna inteira estica quando um deles revela o rótulo no hover. */
+.fab-left,
+.fab-right {
   position: fixed;
-  left: 18px;
   top: 18px;
   z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.fab-left {
+  left: 18px;
+}
+.fab-right {
+  right: 18px;
+  align-items: flex-end;
 }
 
 .fab-top .fab,
-.fab-left .fab {
+.fab-left .fab,
+.fab-right .fab {
   font-size: 14px;
 }
 
 @media (max-width: 560px) {
   .fab-top,
-  .fab-left {
+  .fab-left,
+  .fab-right {
     top: 12px;
   }
-  .fab-top {
+  .fab-top,
+  .fab-right {
     right: 12px;
   }
   .fab-left {

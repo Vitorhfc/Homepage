@@ -6,8 +6,9 @@
    transporte (biblia-api.ts) e os arquivos internos dos componentes
    não existem lá, então importá-los por dentro não compila.
 
-   A URL da planilha não é mais exportada daqui: ela é contrato
-   compartilhado e vem de core (BIBLIA_URL / provideBibliaSheet).
+   O transporte não é mais exportado daqui (biblia-api.ts) nem o nome da
+   aba: quem usa o módulo passa pelo BibliaStore, e o que é de todas as
+   telas — endereço da planilha, token e o Apps Script — vem de core.
    ============================================================ */
 
 export * from './lib/model';

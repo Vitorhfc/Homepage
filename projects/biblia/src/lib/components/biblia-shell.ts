@@ -9,9 +9,10 @@
    Portado de biblia/css/css_biblia.css.
    ============================================================ */
 
-import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, ViewEncapsulation } from '@angular/core';
 import { BackgroundComponent, IconComponent } from 'core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { BibliaStore } from '../biblia-store';
 
 @Component({
   selector: 'biblia-shell',
@@ -21,4 +22,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   encapsulation: ViewEncapsulation.None,
   imports: [RouterOutlet, RouterLink, RouterLinkActive, BackgroundComponent, IconComponent],
 })
-export class BibliaShell {}
+export class BibliaShell {
+  /** Só para saber se há planilha apontada — quem carrega as linhas são as telas. */
+  readonly store = inject(BibliaStore);
+}

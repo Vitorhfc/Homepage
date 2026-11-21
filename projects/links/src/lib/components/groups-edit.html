@@ -43,7 +43,11 @@
             </div>
           } @empty {
             <div class="vazio">
-              {{ store.loaded() ? 'Nenhum grupo ainda — crie um ao adicionar um link.' : 'Carregando…' }}
+              {{
+                store.loaded()
+                  ? 'Nenhum grupo ainda — crie um ao adicionar um link.'
+                  : 'Carregando…'
+              }}
             </div>
           }
         </div>
@@ -54,7 +58,13 @@
 
 <!-- navegação, canto inferior esquerdo -->
 <div class="fabs">
-  <a class="fab" routerLink="/" title="Voltar ao início"><b>←</b><span>Início</span></a>
-  <a class="fab" routerLink="/editar/links" title="Editar links"><b>⇄</b><span>Editar links</span></a>
-  <button class="fab" type="button" title="Recarregar" (click)="store.load(true)">⟳<span>Recarregar</span></button>
+  <a class="fab" routerLink="/" title="Voltar ao início">
+    <app-icon name="back"></app-icon><span>Início</span>
+  </a>
+  <a class="fab" routerLink="/editar/links" title="Editar links">
+    <app-icon name="edit"></app-icon><span>Editar links</span>
+  </a>
+  <button class="fab" type="button" title="Recarregar" (click)="store.load(true)">
+    <app-icon name="refresh"></app-icon><span>Recarregar</span>
+  </button>
 </div>

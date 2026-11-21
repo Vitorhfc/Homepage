@@ -5,7 +5,14 @@
    Portado de javascript/js_index.js.
    ============================================================ */
 
-import { ChangeDetectionStrategy, Component, HostListener, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  HostListener,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   BackgroundComponent,
@@ -20,7 +27,7 @@ import { LinksStore } from '../links-store';
 import { LinkItem, ORDENADORES, SortMode, corDoLink } from '../model';
 
 const TODAS = 'Todas';
-const SIZES = [.6, .7, .8, .9, 1, 1.15, 1.3, 1.5];
+const SIZES = [0.6, 0.7, 0.8, 0.9, 1, 1.15, 1.3, 1.5];
 
 export interface Chip {
   nome: string;
@@ -93,11 +100,11 @@ export class LinksDashboard {
   readonly temBusca = computed(() => this.busca().trim().length > 0);
   readonly textoBusca = computed(() => this.busca().trim());
 
-  /** "Carregando…", "planilha vazia", o erro — ou nada, quando há cards. */
+  /** O que dizer quando não há cards: carregando, planilha vazia — ou nada.
+   *  O erro tem tela própria (`.estado.err`), não passa por aqui. */
   readonly status = computed(() => {
-    if (this.store.error()) return '⚠️ ' + this.store.error();
     if (!this.store.loaded()) return 'Carregando…';
-    if (this.store.empty()) return 'Planilha vazia — use ✎ para adicionar links.';
+    if (this.store.empty()) return 'Planilha vazia — use Editar planilha para adicionar links.';
     return '';
   });
 
@@ -124,8 +131,9 @@ export class LinksDashboard {
     this.sortMode.set(this.modo() === 'grupo' ? 'az' : 'grupo');
   }
 
-  readonly rotuloSort = computed(() => (this.modo() === 'grupo' ? 'Ordem alfabética' : 'Por grupos'));
-  readonly glifoSort = computed(() => (this.modo() === 'grupo' ? 'A–Z' : '≡'));
+  readonly rotuloSort = computed(() =>
+    this.modo() === 'grupo' ? 'Ordem alfabética' : 'Por grupos',
+  );
   readonly tituloSort = computed(() => {
     const atual = this.modo() === 'grupo' ? 'por grupos' : 'em ordem alfabética';
     const outro = this.modo() === 'grupo' ? 'ordem alfabética' : 'por grupos';

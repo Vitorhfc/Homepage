@@ -2,9 +2,17 @@
    MODEL — as linhas da planilha e as regras de grupo
    Portado de mapRow/buildGroups/sortItems de js_global.js e
    js_googlesheets.js.
+
+   Aba LINKS:  nome · link · cor · icone · data_adicao · categoria
+               · descricao · pagina
+
+   `pagina` (coluna H) é a página da homepage em que o card aparece.
+   Guarda o nome inteiro, separados por ponto e vírgula — um link pode
+   estar em mais de uma página, e as páginas não precisam existir em
+   lugar nenhum: aparecem na medida em que os links as citam.
    ============================================================ */
 
-import { NEUTRAL, asHex, cmp, fallbackColor } from 'core';
+import { NEUTRAL, asHex, cmp, fallbackColor, type Linha } from 'core';
 
 /** Uma linha da planilha, já no formato interno. */
 export interface LinkItem {
@@ -16,9 +24,10 @@ export interface LinkItem {
   dt: string;
   categoria: string;
   descricao: string;
+  paginas: string[];
 }
 
-/** O que se escreve na planilha (a linha vem depois). */
+/** O que se escreve na planilha — o número da linha não vem daqui. */
 export type LinkDraft = Omit<LinkItem, 'row'>;
 
 export interface LinkGroup {
@@ -31,25 +40,56 @@ export type SortMode = 'grupo' | 'az';
 /**
  * Coluna da planilha → campo interno. Explícito, propriedade por
  * propriedade: se o cabeçalho mudar, aparece aqui e em mais lugar nenhum.
+ * As chaves já chegam normalizadas do SheetsClient.
  */
-export function mapLinkRow(obj: Record<string, unknown>, row: number): LinkItem {
-  const o: Record<string, unknown> = {};
-  for (const k of Object.keys(obj)) o[normKey(k)] = obj[k];
-  const s = (v: unknown) => String(v ?? '').trim();
+export function mapLinkRow(l: Linha): LinkItem {
+  const s = (coluna: string) => l.valores[coluna] ?? '';
   return {
-    row,
-    nome: s(o['nome']),
-    link: s(o['link']),
-    cor: s(o['cor']),
-    icone: s(o['icone']),
-    dt: (o['dt_adicao'] as string) ?? '',
-    categoria: s(o['categoria']),
-    descricao: s(o['descricao']),
+    row: l.row,
+    nome: s('nome'),
+    link: s('link'),
+    cor: s('cor'),
+    icone: s('icone'),
+    dt: s('data_adicao'),
+    categoria: s('categoria'),
+    descricao: s('descricao'),
+    paginas: dividirPaginas(s('pagina')),
   };
 }
 
-function normKey(k: string): string {
-  return k.trim().toLowerCase().normalize('NFD').replace(/\p{Mn}/gu, '');
+/**
+ * Campos internos → colunas da aba.
+ *
+ * `data_adicao` só vai quando a pessoa escolheu uma data: em branco, a
+ * chave fica de fora e o script decide — no add ele carimba o dia de
+ * hoje, no update ele deixa a data que já estava na planilha.
+ */
+export function linkPayload(d: LinkDraft): Record<string, string> {
+  const data: Record<string, string> = {
+    nome: d.nome,
+    link: d.link,
+    cor: d.cor,
+    icone: d.icone,
+    categoria: d.categoria,
+    descricao: d.descricao,
+    pagina: d.paginas.join(';'),
+  };
+  if (d.dt) data['data_adicao'] = d.dt;
+  return data;
+}
+
+/** `Trabalho; Estudos ;trabalho` → ['Trabalho', 'Estudos'] — sem repetida. */
+export function dividirPaginas(texto: string): string[] {
+  const vistas = new Set<string>();
+  const out: string[] = [];
+  for (const parte of texto.split(';')) {
+    const nome = parte.trim();
+    const chave = nome.toLowerCase();
+    if (!nome || vistas.has(chave)) continue;
+    vistas.add(chave);
+    out.push(nome);
+  }
+  return out;
 }
 
 /**

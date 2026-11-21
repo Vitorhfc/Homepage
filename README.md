@@ -8,7 +8,7 @@ uma lib por módulo. O `Homepage` original continua intacto; esta pasta é indep
 ```bash
 npm install
 npm start          # build:libs + ng serve app  →  http://localhost:4200
-npm run build      # build:libs + ng build app  →  dist/app
+npm run build      # build:libs + ng build app  →  dist/app/browser
 ```
 
 Não precisa configurar nada para o projeto compilar e rodar: as planilhas são informadas na
@@ -27,14 +27,26 @@ ligado**, os arquivos trocam de hash e a página passa a mostrar
 `Failed to resolve import "core"`. Não é erro de código — reinicie o `ng serve` (ou apague
 `.angular/cache`) e volta.
 
+## Publicação
+
+O host precisa publicar **`dist/app/browser`** — o `/browser` no meio é parte do layout do
+`@angular/build:application`, não um passo extra. Errar essa pasta é o que faz o plugin
+`@netlify/angular-runtime` falhar com *"Publish directory is configured incorrectly"*. Está em
+[netlify.toml](netlify.toml), junto do rewrite `/* → /index.html` que as rotas do roteador
+precisam (sem ele, `/biblia` abre mas dá 404 ao recarregar).
+
+O `.toml` só vale depois de **commitado e empurrado**: ele é lido do repositório, não da sua
+máquina, e a prioridade dele é sobre o painel — um valor salvo na interface continua aparecendo
+lá e é fácil confundir os dois.
+
 ## Mapa dos módulos
 
 ```
 projects/
   core/     util (texto, cor), LocalCache, startAutoRefresh, prefSignal, <app-bg>, <app-icon>,
-            SheetsStore (as planilhas configuráveis)
-  links/    planilha de links + as 3 telas: dashboard, edição de links, edição de grupos
-  biblia/   planilha "Textos Bíblicos" + as 3 telas: Hoje, Progresso, Tabela
+            SheetsStore (a planilha configurável) + SheetsClient (o único que fala com o script)
+  links/    aba LINKS + as 3 telas: dashboard, edição de links, edição de grupos
+  biblia/   aba HISTORICOLEITURA + as 3 telas: Hoje, Progresso, Tabela
   app/      shell: rotas, <router-outlet>, styles.scss com os tokens globais,
             e a tela /config
 ```
@@ -47,12 +59,12 @@ projects/
 | `/biblia` | leitura de hoje | `biblia/index.html` | lib `biblia` |
 | `/biblia/progresso` | progresso por marcador/livro | `biblia/progresso.html` | lib `biblia` |
 | `/biblia/tabela` | tabela editável | `biblia/tabela.html` | lib `biblia` |
-| `/config` | endereços das planilhas | — (nova) | `app` |
+| `/config` | endereço da planilha | — (nova) | `app` |
 
 Todas as rotas usam `loadComponent`, então `links` e `biblia` só baixam quando a tela é
-aberta. No build de produção: **247.13 kB** inicial (67.72 kB comprimido) e, em chunks lazy,
-35.47 kB de `links`, 46.23 kB de `biblia` e 6.67 kB da própria `/config`. O inicial voltou a
-ser o mesmo de antes porque nada no shell importa lib de tela — nem para ler a configuração.
+aberta. No build de produção: **247.30 kB** inicial (67.80 kB comprimido) e, em chunks lazy,
+38.06 kB de `links`, 50.32 kB de `biblia` e 8.41 kB da própria `/config`. O inicial é o mesmo
+de antes porque nada no shell importa lib de tela — nem para ler a configuração.
 
 ## Isolamento imposto pelo compilador
 
@@ -89,30 +101,63 @@ os dados continuam sendo só daquela pessoa.
 | Tela onde se informa | `/config` → [projects/app/src/app/config-planilha.ts](projects/app/src/app/config-planilha.ts) |
 | Guarda e lê | `localStorage`, chave `homepage_planilha_v1` |
 | Fonte da verdade em memória | `SheetsStore` em [projects/core/src/lib/config/sheets.ts](projects/core/src/lib/config/sheets.ts) |
-| Quem consome | `LinksApi` e `BibliaApi` leem o sinal a cada chamada — salvar em `/config` vale na hora, sem recarregar |
+| Quem fala com o script | `SheetsClient` em [projects/core/src/lib/config/sheets-client.ts](projects/core/src/lib/config/sheets-client.ts) — um só caminho para as três abas |
+| Quem consome | `LinksApi` e `BibliaApi` só dizem **qual aba** usar; tudo lê o sinal a cada chamada, então salvar em `/config` vale na hora, sem recarregar |
 
 Ordem de resolução: **localStorage → semente dos providers → vazio**. A semente existe para
-CI, teste e para um build que já nasça apontado para uma planilha; para isso, os providers
-ficam em `core` (não em `links`/`biblia`) exatamente pela razão de sempre — um import
+CI, teste e para um build que já nasça apontado para uma planilha; para isso, o provider fica
+em `core` (não em `links`/`biblia`) exatamente pela razão de sempre — um import
 estático de uma lib de tela em `app.config.ts` puxaria a lib inteira para o bundle inicial, e
 as rotas `loadComponent` virariam 300 bytes de nada. Foi o que aconteceu uma vez, com o
 initial pulando para 335.84 kB; o histórico disso está no comentário do próprio arquivo.
 
 ```ts
-import { provideBibliaSheet, provideLinksSheet } from 'core';
+import { providePlanilha } from 'core';
 
 providers: [
   provideBrowserGlobalErrorListeners(),
   provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
-  provideLinksSheet({ sheetId: '…', appsScriptUrl: '…', token: '…' }),
-  provideBibliaSheet('…'),
+  providePlanilha({ sheetId: '…', appsScriptUrl: '…', token: '…' }),
 ]
 ```
 
 Detalhes da tela: colar o endereço inteiro da planilha basta (só o trecho depois de `/d/` é
-guardado); **Testar conexão** faz uma leitura real e responde "N linhas" ou o motivo da falha,
-para ninguém salvar às cegas; o token tem botão de olho; **Apagar deste navegador** limpa a
-configuração e volta ao estado publicado.
+guardado); **Testar conexão** faz uma leitura real das três abas e responde "N linhas" ou o
+motivo da falha em cada uma, para ninguém salvar às cegas; o token tem botão de olho; **Apagar
+deste navegador** limpa a configuração e volta ao estado publicado.
+
+Quem configurou a versão anterior (uma planilha de links e outra de leitura) não precisa fazer
+nada: o endereço de escrita antigo é lido como o novo valor único na primeira abertura.
+
+## O contrato da planilha
+
+Uma planilha, três abas, um App da Web. O que muda de aba para aba é só o parâmetro `aba`; o
+restante do pedido é igual para todas.
+
+| Aba | Colunas |
+| --- | --- |
+| `LINKS` | Nome · Link · Cor · Icone · Data_Adicao · Categoria · Descricao · **Pagina** |
+| `HISTORICOLEITURA` | Nome · Capitulos · Marcador_vermelho · Marcador_azul · Lidos · **Data_Leitura** |
+| `AGENDAMENTOS` | Agendamentos · Data · Horario · Status · Flg_Recorrente · Categoria |
+
+- `Pagina` guarda **nomes inteiros** separados por ponto e vírgula (`Início;Estudos`) — um link
+  pode estar em mais de uma página, e uma página não precisa ser cadastrada em lugar nenhum:
+  ela existe porque algum link a cita.
+- `Data_Leitura` é o histórico de leituras completas do texto: uma data por volta. O número de
+  vezes lido **é** o tamanho da lista.
+- Toda linha vem com `_row`; é o número da linha na grade e é o que `update` e `delete` pedem.
+- Ler é GET com `?token=&aba=&action=list`; escrever é POST com corpo JSON e
+  `Content-Type: text/plain`, que é "pedido simples" e pula o preflight — o Apps Script não
+  responde ao `OPTIONS`. O `/exec` devolve 302 para o `googleusercontent` e o `fetch` segue
+  sozinho.
+- Escrita pede `list: true`: a resposta já volta com as linhas novas e a tela repinta sem um
+  segundo pedido.
+
+Um detalhe que não é capricho: o `Data_Leitura` é gravado como texto **`dd/mm/aaaa`**. O script
+trata a coluna como data e converte tudo que começa com `aaaa-mm-dd` em uma célula de data só,
+o que jogaria fora o resto da lista. Por isso também marcar/desmarcar como lido é um `update`
+nosso (anexa ou remove a última data) e não a ação `marcar` do script, que sobrescreve a célula
+inteira e deixaria qualquer livro preso em "1 vez".
 
 Uma ressalva honesta: `localStorage` é legível por qualquer pessoa com acesso ao navegador e
 por qualquer script rodando na mesma origem. Isso é estritamente melhor do que publicar o
@@ -124,7 +169,7 @@ resolve.
 
 `core` traz o mecanismo usado pelos dois módulos (`LocalCache` + `startAutoRefresh`):
 
-- a tela abre com o que está no `localStorage` (`links_cache_v2`, `biblia_cache_v1`) e renova
+- a tela abre com o que está no `localStorage` (`links_cache_v3`, `biblia_cache_v2`) e renova
   em segundo plano — nunca há tela vazia nem botão "buscar" obrigatório;
 - renova a cada **90 s** com a aba visível, ao voltar para a aba se o cache tiver mais de
   **30 s**, e no evento `online`;

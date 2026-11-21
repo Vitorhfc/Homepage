@@ -8,7 +8,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { BackgroundComponent, startAutoRefresh } from 'core';
 import { BibliaStore } from '../biblia-store';
-import { ReadingRow, capitulo, cls, pct, proximo, tipo } from '../model';
+import { ReadingRow, capitulo, cls, pct, proximo, rotuloVezes, tipo, vezes } from '../model';
 
 @Component({
   selector: 'biblia-hoje',
@@ -33,6 +33,8 @@ export class BibliaHoje {
   readonly cap = (r: ReadingRow) => capitulo(r);
   readonly cor = (r: ReadingRow) => cls(r);
   readonly rotulo = (r: ReadingRow) => tipo(r);
+  /** "lido 3 vezes", ou '' quando o texto ainda nunca foi concluído. */
+  readonly lidas = (r: ReadingRow) => rotuloVezes(vezes(r));
 
   constructor() {
     void this.carregar();

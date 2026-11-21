@@ -10,6 +10,7 @@
           <th>Vermelho</th>
           <th>Azul</th>
           <th>Lido</th>
+          <th>Leituras</th>
           <th></th>
         </tr>
       </thead>
@@ -19,22 +20,22 @@
             <td>
               <input
                 type="text"
-                [ngModel]="l.valores[0]"
-                (ngModelChange)="l.valores[0] = $event; marcarSuja(l)"
+                [ngModel]="l.rascunho.nome"
+                (ngModelChange)="l.rascunho.nome = $event; marcarSuja(l)"
               />
             </td>
             <td>
               <input
                 type="text"
-                [ngModel]="l.valores[1]"
-                (ngModelChange)="l.valores[1] = $event; marcarSuja(l)"
+                [ngModel]="l.rascunho.capitulos"
+                (ngModelChange)="l.rascunho.capitulos = $event; marcarSuja(l)"
               />
             </td>
             <td>
               <select
-                [class]="classeSel(l.valores[2]!, 'r')"
-                [ngModel]="l.valores[2]"
-                (ngModelChange)="l.valores[2] = $event; marcarSuja(l)"
+                [class]="classeSel(l.rascunho.vermelho, 'r')"
+                [ngModel]="l.rascunho.vermelho"
+                (ngModelChange)="l.rascunho.vermelho = $event; marcarSuja(l)"
               >
                 @for (o of simNao; track o) {
                   <option [value]="o">{{ o }}</option>
@@ -43,9 +44,9 @@
             </td>
             <td>
               <select
-                [class]="classeSel(l.valores[3]!, 'b')"
-                [ngModel]="l.valores[3]"
-                (ngModelChange)="l.valores[3] = $event; marcarSuja(l)"
+                [class]="classeSel(l.rascunho.azul, 'b')"
+                [ngModel]="l.rascunho.azul"
+                (ngModelChange)="l.rascunho.azul = $event; marcarSuja(l)"
               >
                 @for (o of simNao; track o) {
                   <option [value]="o">{{ o }}</option>
@@ -54,14 +55,24 @@
             </td>
             <td>
               <select
-                [class]="classeSel(l.valores[4]!, 'l')"
-                [ngModel]="l.valores[4]"
-                (ngModelChange)="l.valores[4] = $event; marcarSuja(l)"
+                [class]="classeSel(l.rascunho.lido, 'l')"
+                [ngModel]="l.rascunho.lido"
+                (ngModelChange)="l.rascunho.lido = $event; marcarSuja(l)"
               >
                 @for (o of simPendente; track o) {
                   <option [value]="o">{{ o }}</option>
                 }
               </select>
+            </td>
+            <td class="datas">
+              <input
+                type="text"
+                class="data"
+                placeholder="dd/mm/aaaa;dd/mm/aaaa"
+                [ngModel]="l.datas"
+                (ngModelChange)="l.datas = $event; marcarSuja(l)"
+              />
+              <span class="conta">{{ contagem(l) }}</span>
             </td>
             <td class="ac">
               <button class="mini save" type="button" [disabled]="l.salvando" (click)="salvar(l)">
@@ -72,7 +83,7 @@
           </tr>
         } @empty {
           <tr>
-            <td colspan="6">
+            <td colspan="7">
               <p class="status">{{ store.error() || 'Carregando…' }}</p>
             </td>
           </tr>

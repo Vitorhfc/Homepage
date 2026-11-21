@@ -9,6 +9,7 @@
    ============================================================ */
 
 export * from './lib/config/sheets';
+export * from './lib/config/sheets-client';
 export * from './lib/util/text';
 export * from './lib/util/color';
 export * from './lib/cache/local-cache';

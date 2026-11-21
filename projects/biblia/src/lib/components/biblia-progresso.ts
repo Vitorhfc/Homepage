@@ -7,7 +7,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { startAutoRefresh } from 'core';
 import { BibliaStore } from '../biblia-store';
-import { ReadingRow, capitulo, isLido, pct, prioridade } from '../model';
+import { ReadingRow, capitulo, isLido, pct, prioridade, rotuloVezes, vezes } from '../model';
 
 interface Stat {
   rotulo: string;
@@ -22,6 +22,8 @@ interface Livro {
   lidos: number;
   total: number;
   percentual: number;
+  /** "lido 2 vezes" — vazio quando algum trecho do livro nunca foi concluído. */
+  lidas: string;
   capitulos: { nome: string; lido: boolean }[];
 }
 
@@ -62,11 +64,15 @@ export class BibliaProgresso {
     return nomes.map((nome) => {
       const grupo = this.store.rows().filter((r) => r.nome === nome);
       const lidos = grupo.filter(isLido).length;
+      // um livro só está lido por inteiro quando todos os trechos dele estão:
+      // o número de voltas completas é o histórico do trecho mais atrasado
+      const voltas = Math.min(...grupo.map(vezes));
       return {
         nome,
         lidos,
         total: grupo.length,
         percentual: pct(lidos, grupo.length),
+        lidas: rotuloVezes(voltas),
         capitulos: grupo.map((r: ReadingRow) => ({ nome: capitulo(r), lido: isLido(r) })),
       };
     });

@@ -8,15 +8,26 @@
 
 <div class="ed">
   <div class="box">
-    <h2>Planilhas</h2>
+    <h2>Planilha</h2>
 
     <p class="tip">
-      O que for digitado aqui fica guardado <b>só neste navegador</b> (localStorage, chave
-      <code>homepage_planilha_v1</code>) e vale na hora, sem reiniciar o app. Publicado, o
-      projeto não traz endereço nenhum — cada pessoa aponta para a própria planilha.
+      Uma planilha só, com as abas LINKS, HISTORICOLEITURA e AGENDAMENTOS. Guardado
+      <b>só neste navegador</b>; vale na hora, sem reiniciar.
     </p>
 
-    <label for="c-sheet">Planilha de links — cole o endereço inteiro</label>
+    <div class="rotulo">
+      <label for="c-sheet">Endereço da planilha</label>
+      <button
+        class="q"
+        type="button"
+        title="Onde achar esse endereço"
+        [class.on]="ajuda() === 'sheetId'"
+        [attr.aria-expanded]="ajuda() === 'sheetId'"
+        (click)="mostraAjuda('sheetId')"
+      >
+        <app-icon name="help"></app-icon>
+      </button>
+    </div>
     <input
       id="c-sheet"
       type="text"
@@ -26,11 +37,23 @@
       (input)="campo('sheetId', $any($event.target).value)"
       placeholder="https://docs.google.com/spreadsheets/d/…/edit"
     />
-    <p class="tip">
-      Tanto faz o ID puro ou a URL completa: só o trecho depois de <code>/d/</code> é guardado.
-    </p>
+    @if (ajuda() === 'sheetId') {
+      <p class="ajuda">{{ ajudaTexto() }}</p>
+    }
 
-    <label for="c-exec">Escrita na planilha de links — Web App do Apps Script</label>
+    <div class="rotulo">
+      <label for="c-exec">Escrita (Apps Script)</label>
+      <button
+        class="q"
+        type="button"
+        title="Onde achar esse endereço"
+        [class.on]="ajuda() === 'appsScriptUrl'"
+        [attr.aria-expanded]="ajuda() === 'appsScriptUrl'"
+        (click)="mostraAjuda('appsScriptUrl')"
+      >
+        <app-icon name="help"></app-icon>
+      </button>
+    </div>
     <input
       id="c-exec"
       type="text"
@@ -40,9 +63,23 @@
       (input)="campo('appsScriptUrl', $any($event.target).value)"
       placeholder="https://script.google.com/macros/s/…/exec"
     />
-    <p class="tip">Deixe vazio para uma homepage somente leitura.</p>
+    @if (ajuda() === 'appsScriptUrl') {
+      <p class="ajuda">{{ ajudaTexto() }}</p>
+    }
 
-    <label for="c-token">Token do <code>Code.gs</code></label>
+    <div class="rotulo">
+      <label for="c-token">Token</label>
+      <button
+        class="q"
+        type="button"
+        title="O que é esse token"
+        [class.on]="ajuda() === 'token'"
+        [attr.aria-expanded]="ajuda() === 'token'"
+        (click)="mostraAjuda('token')"
+      >
+        <app-icon name="help"></app-icon>
+      </button>
+    </div>
     <div class="inline">
       <input
         id="c-token"
@@ -51,7 +88,7 @@
         spellcheck="false"
         [value]="f().token"
         (input)="campo('token', $any($event.target).value)"
-        placeholder="mesma constante TOKEN do script"
+        placeholder="constante TOKEN do Code.gs"
       />
       <button
         class="ibtn"
@@ -62,17 +99,9 @@
         <app-icon [name]="tokenVisivel() ? 'eye-off' : 'eye'"></app-icon>
       </button>
     </div>
-
-    <label for="c-biblia">Textos bíblicos — Web App do Apps Script</label>
-    <input
-      id="c-biblia"
-      type="text"
-      autocomplete="off"
-      spellcheck="false"
-      [value]="f().biblia"
-      (input)="campo('biblia', $any($event.target).value)"
-      placeholder="https://script.google.com/macros/s/…/exec"
-    />
+    @if (ajuda() === 'token') {
+      <p class="ajuda">{{ ajudaTexto() }}</p>
+    }
 
     <div class="acoes">
       <button class="b" type="button" [disabled]="!podeSalvar()" (click)="salvar()">Salvar</button>
@@ -95,8 +124,9 @@
     }
     @if (sonda(); as s) {
       <ul class="sonda">
-        <li>Planilha de links: {{ s.links }}</li>
-        <li>Textos bíblicos: {{ s.biblia }}</li>
+        <li>Links: {{ s.links }}</li>
+        <li>Leitura: {{ s.leitura }}</li>
+        <li>Agendamentos: {{ s.agenda }}</li>
       </ul>
     }
   </div>
