@@ -1,0 +1,105 @@
+/* ============================================================
+   BOTÕES DE CANTO — os mesmos flutuantes sutis em todas as telas
+   ============================================================ */
+
+/* ---------- canto inferior esquerdo ---------- */
+.fabs {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  display: flex;
+  gap: 8px;
+  z-index: 20;
+}
+
+.fab {
+  height: 38px;
+  min-width: 38px;
+  padding: 0 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  font: inherit;
+  font-size: 15px;
+  color: var(--text);
+  text-decoration: none;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  opacity: 0.35;
+  transition:
+    opacity 0.25s,
+    background 0.25s,
+    gap 0.25s;
+
+  b {
+    font-weight: 400;
+  }
+  span {
+    max-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 12.5px;
+    transition: max-width 0.3s;
+  }
+  app-icon {
+    font-size: 15px;
+  }
+  b.az {
+    font-size: 11.5px;
+    letter-spacing: 0.02em;
+  }
+}
+.fabs:hover .fab {
+  opacity: 0.6;
+}
+.fab:hover {
+  opacity: 1 !important;
+  background: var(--glass-hi);
+  gap: 7px;
+
+  span {
+    max-width: 150px;
+  }
+}
+.fab.dim {
+  opacity: 0.15 !important;
+  pointer-events: none;
+}
+
+/* ---------- canto SUPERIOR direito ---------- */
+.fab-top {
+  position: fixed;
+  right: 18px;
+  top: 18px;
+  z-index: 20;
+}
+/* ---------- canto SUPERIOR esquerdo ---------- */
+.fab-left {
+  position: fixed;
+  left: 18px;
+  top: 18px;
+  z-index: 20;
+}
+
+.fab-top .fab,
+.fab-left .fab {
+  font-size: 14px;
+}
+
+@media (max-width: 560px) {
+  .fab-top,
+  .fab-left {
+    top: 12px;
+  }
+  .fab-top {
+    right: 12px;
+  }
+  .fab-left {
+    left: 12px;
+  }
+}

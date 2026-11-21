@@ -1,0 +1,166 @@
+<app-bg></app-bg>
+
+<div class="ed">
+  @if (!store.canWrite()) {
+    <p class="status">
+      Para editar, preencha <code>appsScriptUrl</code> e <code>token</code> em
+      <code>projects/app/src/environments/secrets.ts</code>.
+    </p>
+  } @else {
+    <div class="editor-grid">
+      <div class="box">
+        <h2>{{ titulo() }}</h2>
+        <form id="form-link" autocomplete="off" (submit)="salvar($event)">
+          <label for="fNome">Nome</label>
+          <input
+            id="fNome"
+            required
+            [value]="form().nome"
+            (input)="campo('nome', $any($event.target).value)"
+          />
+
+          <label for="fLink">Link</label>
+          <input
+            id="fLink"
+            type="url"
+            placeholder="https://…"
+            required
+            [value]="form().link"
+            (input)="campo('link', $any($event.target).value)"
+          />
+
+          <label for="fGrupo">Grupo</label>
+          <div class="inline">
+            <select
+              id="fGrupo"
+              [value]="form().grupo"
+              (change)="trocarGrupo($any($event.target).value)"
+            >
+              @for (o of opcoesGrupo(); track o.valor) {
+                <option [value]="o.valor">{{ o.rotulo }}</option>
+              }
+            </select>
+            @if (corPreview()) {
+              <span class="sq" [style.--c]="corPreview()" title="Cor do grupo"></span>
+            }
+          </div>
+
+          @if (form().grupo === NOVO) {
+            <div class="novo-grupo">
+              <label for="fGrupoNovo">Nome do novo grupo</label>
+              <input
+                id="fGrupoNovo"
+                placeholder="Ex.: Trabalho"
+                [value]="form().novoNome"
+                (input)="campo('novoNome', $any($event.target).value)"
+              />
+              @if (podeEscolherCor()) {
+                <label for="fGrupoCor">Cor do grupo</label>
+                <div class="inline">
+                  <input
+                    id="fGrupoCor"
+                    type="color"
+                    [value]="form().novaCor"
+                    title="Escolher cor"
+                    (input)="campo('novaCor', $any($event.target).value)"
+                  />
+                  <button class="ibtn" type="button" title="Cor aleatória" (click)="sortearCor()">
+                    <app-icon name="dice"></app-icon>
+                  </button>
+                </div>
+              }
+              <div class="tip">{{ hintGrupo() }}</div>
+            </div>
+          }
+
+          <label for="fIcone">Ícone (emoji ou URL de imagem)</label>
+          <input
+            id="fIcone"
+            placeholder="🚀 ou https://…/logo.png"
+            [value]="form().icone"
+            (input)="campo('icone', $any($event.target).value)"
+          />
+
+          <label for="fDesc">Descrição</label>
+          <textarea
+            id="fDesc"
+            rows="2"
+            placeholder="Opcional — também entra na busca"
+            [value]="form().descricao"
+            (input)="campo('descricao', $any($event.target).value)"
+          ></textarea>
+
+          <label for="fData">Data de adição</label>
+          <div class="inline">
+            <input
+              id="fData"
+              type="date"
+              [value]="form().dt"
+              (change)="campo('dt', $any($event.target).value)"
+            />
+            <button class="ibtn" type="button" title="Hoje" (click)="hoje()">
+              <app-icon name="calendar"></app-icon>
+            </button>
+          </div>
+
+          <div class="row-btns">
+            <button type="submit" class="b" [disabled]="salvando()">Salvar</button>
+            <button type="button" class="b ghost" (click)="limpar()">Limpar</button>
+          </div>
+          <div class="tip">{{ msg() }}</div>
+        </form>
+      </div>
+
+      <div class="box tabela">
+        <h2>Links da planilha</h2>
+        @if (msgTabela()) {
+          <p class="status err">{{ msgTabela() }}</p>
+        }
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Link</th>
+              <th>Grupo</th>
+              <th>Data</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (i of linhas(); track i.row) {
+              <tr>
+                <td [title]="i.nome">{{ i.nome }}</td>
+                <td [title]="i.link">{{ i.link }}</td>
+                <td>
+                  @if (i.categoria) {
+                    <span class="sq" [style.--c]="corDoGrupo(i.categoria)"></span>{{ i.categoria }}
+                  }
+                </td>
+                <td>{{ fmt(i.dt) }}</td>
+                <td class="acoes">
+                  <button class="b ghost sm" type="button" (click)="editar(i.row)">Editar</button>
+                  <button class="b danger sm" type="button" (click)="excluir(i.row)">Excluir</button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5">
+                  <p class="status">
+                    {{ store.loaded() ? 'Nenhum link ainda — o primeiro é por aqui.' : 'Carregando…' }}
+                  </p>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>
+
+<!-- navegação, canto inferior esquerdo -->
+<div class="fabs">
+  <a class="fab" routerLink="/" title="Voltar ao início"><b>←</b><span>Início</span></a>
+  <a class="fab" routerLink="/editar/grupos" title="Editar grupos"><b>⇄</b><span>Editar grupos</span></a>
+  <button class="fab" type="button" title="Recarregar" (click)="store.load(true)">⟳<span>Recarregar</span></button>
+</div>

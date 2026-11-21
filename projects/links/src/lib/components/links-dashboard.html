@@ -1,0 +1,129 @@
+<app-bg></app-bg>
+
+<!-- organização, canto superior esquerdo -->
+<div class="fab-left">
+  <button class="fab" type="button" [title]="tituloSort()" (click)="alternarSort()">
+    <b [class.az]="modo() === 'grupo'">{{ glifoSort() }}</b><span>{{ rotuloSort() }}</span>
+  </button>
+</div>
+
+<!-- textos bíblicos, canto superior direito -->
+<div class="fab-top">
+  <a class="fab" routerLink="/biblia" title="Textos bíblicos">
+    <app-icon name="book"></app-icon><span>Textos bíblicos</span>
+  </a>
+</div>
+
+<section>
+  <div class="top">
+    <div class="searchwrap" [class.has]="temBusca()">
+      <app-icon class="ico" name="search"></app-icon>
+      <input
+        id="busca"
+        class="search"
+        type="text"
+        [value]="busca()"
+        (input)="escreverBusca($any($event.target).value)"
+        (keydown)="naTeclaBusca($event)"
+        placeholder="Filtrar blocos ou pesquisar no Google…"
+        autocomplete="off"
+        spellcheck="false"
+        autofocus
+      />
+      <button class="go" type="button" title="Pesquisar no Google" (click)="pesquisar()">
+        <app-icon name="go"></app-icon>
+      </button>
+    </div>
+
+    <div class="hint"><kbd>Enter</kbd> pesquisar “<b>{{ textoBusca() }}</b>” no Google</div>
+
+    @if (temGrupos()) {
+      <div class="chips">
+        @if (filtrosVisiveis()) {
+          @for (c of chips(); track c.nome) {
+            <button class="chip" type="button" [class.on]="c.ativo" (click)="escolherChip(c.nome)">
+              @if (c.cor) {
+                <i class="dot" [style.--c]="c.cor"></i>
+              }
+              {{ c.nome }}
+            </button>
+          }
+        } @else if (corResumo(); as cor) {
+          <span class="chip resumo"><i class="dot" [style.--c]="cor"></i>{{ categoria() }}</span>
+        }
+        <button
+          class="chip tog"
+          type="button"
+          (click)="alternarFiltros()"
+          [title]="filtrosVisiveis() ? 'Ocultar a fileira de filtros' : 'Mostrar a fileira de filtros'"
+        >
+          <app-icon [name]="filtrosVisiveis() ? 'eye-off' : 'eye'"></app-icon>
+          {{ filtrosVisiveis() ? 'Ocultar filtros' : 'Mostrar filtros' }}
+        </button>
+      </div>
+    }
+  </div>
+
+  <main>
+    <p class="sync">{{ store.syncMsg() }}</p>
+
+    @if (status()) {
+      <p class="status" [class.err]="!!store.error()">{{ status() }}</p>
+    }
+
+    <div class="grid" [style.--s]="tamanho()">
+      @for (i of visiveis(); track i.row; let n = $index) {
+        <article
+          class="card"
+          [title]="i.descricao || i.categoria || ''"
+          [style.--c]="corDo(i)"
+          [style.--d]="delayFlutuar(n)"
+          [style.--a]="delayAparecer(n)"
+          (click)="abrir(i, $event)"
+        >
+          <div class="head">
+            <div class="icon">
+              @if (ehImagem(i.icone)) {
+                <img [src]="i.icone" alt="" />
+              } @else {
+                {{ i.icone || '🔗' }}
+              }
+            </div>
+            <div class="name">{{ i.nome }}</div>
+          </div>
+
+          @if (i.descricao) {
+            <div class="desc">{{ i.descricao }}</div>
+          }
+
+          <div class="foot">
+            @if (i.categoria) {
+              <div class="tag"><i class="dot"></i><span class="t">{{ i.categoria }}</span></div>
+            }
+            <a class="open" [href]="hrefDo(i)" target="_blank" rel="noopener" title="Abrir">
+              <app-icon name="open"></app-icon>
+            </a>
+          </div>
+        </article>
+      } @empty {
+        @if (store.items().length) {
+          <div class="status">
+            Nenhum bloco encontrado — aperte Enter para pesquisar no Google.
+          </div>
+        }
+      }
+    </div>
+  </main>
+</section>
+
+<!-- botões sutis, canto inferior esquerdo -->
+<div class="fabs">
+  <a class="fab" routerLink="/editar/links" title="Editar planilha"><b>✎</b><span>Editar planilha</span></a>
+  <button class="fab" type="button" title="Recarregar" (click)="store.load(true)">⟳<span>Recarregar</span></button>
+  <button class="fab" type="button" title="Diminuir blocos" [class.dim]="sizeIdx() === 0" (click)="menor()">
+    −<span>Diminuir</span>
+  </button>
+  <button class="fab" type="button" title="Aumentar blocos" [class.dim]="sizeIdx() === sizes.length - 1" (click)="maior()">
+    +<span>Aumentar</span>
+  </button>
+</div>

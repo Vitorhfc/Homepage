@@ -1,0 +1,100 @@
+/* ============================================================
+   TOKENS — a identidade visual inteira em variáveis
+   Os mesmos valores de css/css_global.css. Cada tela pode re-vestir
+   o fundo trocando apenas as variáveis (é o que a biblia faz com o
+   dourado dela).
+   ============================================================ */
+
+:root {
+  --bg: #0a0c11;
+  --text: #eef0f6;
+  --muted: rgba(238, 240, 246, 0.5);
+  --glass: rgba(255, 255, 255, 0.045);
+  --glass-hi: rgba(255, 255, 255, 0.08);
+  --line: rgba(255, 255, 255, 0.09);
+  --accent: #8aa4ff;
+  --danger: #ff7b86;
+  --radius: 22px;
+
+  --sans: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* grade em perspectiva — mesmo padrão em todas as telas; cada tela
+     ajusta só as variáveis (cor, tamanho da célula, altura, inclinação) */
+  --mesh: rgba(138, 164, 255, 0.18);
+  --mesh-size: 62px;
+  --mesh-h: 76%;
+  --mesh-tilt: 64deg;
+  --mesh-speed: 26s;
+
+  /* luzes radiais do fundo */
+  --glow-a: rgba(94, 114, 255, 0.16);
+  --glow-pos-a: 15% -10%;
+  --glow-size-a: 1200px 700px;
+  --glow-stop-a: 60%;
+  --glow-b: rgba(176, 98, 255, 0.12);
+  --glow-pos-b: 100% 100%;
+  --glow-size-b: 900px 600px;
+  --glow-stop-b: 60%;
+  --glow-c: rgba(138, 164, 255, 0.1);
+  --glow-pos-c: 50% 116%;
+  --glow-size-c: 1100px 420px;
+  --glow-stop-c: 65%;
+
+  /* orbes desfocados */
+  --orb-a: #3d5afe;
+  --orb-a-op: 0.35;
+  --orb-b: #9c4dff;
+  --orb-b-op: 0.35;
+  --orb-c: #00bfa6;
+  --orb-c-op: 0.14;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--sans);
+  color: var(--text);
+  background: var(--bg);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.status {
+  text-align: center;
+  color: var(--muted);
+  padding: 50px 0;
+  font-size: 14px;
+
+  &.err {
+    color: var(--danger);
+  }
+}
+
+/* aviso discreto da sincronização automática (sem conexão, cache em uso) */
+.sync {
+  font-size: 12px;
+  color: var(--muted);
+  opacity: 0.8;
+  text-align: center;
+  margin: 0 0 6px;
+  min-height: 0;
+
+  &:empty {
+    display: none;
+  }
+}

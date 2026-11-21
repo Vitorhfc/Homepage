@@ -1,0 +1,12 @@
+/* ============================================================
+   Estilos globais — a camada compartilhada por todas as telas.
+
+   É o equivalente ao css/css_global.css do projeto original:
+   tokens, fundo, botões de canto e os componentes das telas de
+   edição. O resto do visual mora no .scss de cada componente.
+   ============================================================ */
+
+@use 'styles/tokens';
+@use 'styles/background';
+@use 'styles/fabs';
+@use 'styles/components';

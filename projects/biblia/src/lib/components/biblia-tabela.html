@@ -1,0 +1,89 @@
+<main class="top wide">
+  <h1>Tabela de leitura</h1>
+
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Texto</th>
+          <th>Capítulos</th>
+          <th>Vermelho</th>
+          <th>Azul</th>
+          <th>Lido</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tb-leitura">
+        @for (l of linhas; track l.row) {
+          <tr [class.dirty]="l.suja">
+            <td>
+              <input
+                type="text"
+                [ngModel]="l.valores[0]"
+                (ngModelChange)="l.valores[0] = $event; marcarSuja(l)"
+              />
+            </td>
+            <td>
+              <input
+                type="text"
+                [ngModel]="l.valores[1]"
+                (ngModelChange)="l.valores[1] = $event; marcarSuja(l)"
+              />
+            </td>
+            <td>
+              <select
+                [class]="classeSel(l.valores[2]!, 'r')"
+                [ngModel]="l.valores[2]"
+                (ngModelChange)="l.valores[2] = $event; marcarSuja(l)"
+              >
+                @for (o of simNao; track o) {
+                  <option [value]="o">{{ o }}</option>
+                }
+              </select>
+            </td>
+            <td>
+              <select
+                [class]="classeSel(l.valores[3]!, 'b')"
+                [ngModel]="l.valores[3]"
+                (ngModelChange)="l.valores[3] = $event; marcarSuja(l)"
+              >
+                @for (o of simNao; track o) {
+                  <option [value]="o">{{ o }}</option>
+                }
+              </select>
+            </td>
+            <td>
+              <select
+                [class]="classeSel(l.valores[4]!, 'l')"
+                [ngModel]="l.valores[4]"
+                (ngModelChange)="l.valores[4] = $event; marcarSuja(l)"
+              >
+                @for (o of simPendente; track o) {
+                  <option [value]="o">{{ o }}</option>
+                }
+              </select>
+            </td>
+            <td class="ac">
+              <button class="mini save" type="button" [disabled]="l.salvando" (click)="salvar(l)">
+                {{ l.salvando ? 'Salvando…' : 'Salvar' }}
+              </button>
+              <button class="mini del" type="button" (click)="excluir(l)">Excluir</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6">
+              <p class="status">{{ store.error() || 'Carregando…' }}</p>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <button class="btn ghost" type="button" (click)="adicionar()">Adicionar linha</button>
+  <p class="sync">{{ sync() }}</p>
+  @if (erro()) {
+    <p class="err">{{ erro() }}</p>
+  }
+</main>

@@ -1,0 +1,75 @@
+/* ============================================================
+   Tela "Editar links": formulário + tabela.
+   (.box, .b, .ibtn, .tip, .sq, .inline vêm de styles.scss)
+   ============================================================ */
+
+.editor-grid {
+  display: grid;
+  grid-template-columns: 350px 1fr;
+  gap: 26px;
+  align-items: start;
+}
+@media (max-width: 880px) {
+  .editor-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.row-btns {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+/* novo grupo: nome + cor */
+.novo-grupo {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed var(--line);
+
+  label:first-child {
+    margin-top: 0;
+  }
+}
+
+.tabela {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+th,
+td {
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+th {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 12px;
+}
+td .sq {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 7px;
+  border: 0;
+}
+td.acoes {
+  white-space: nowrap;
+}
+code {
+  font-size: 12.5px;
+  color: var(--text);
+}

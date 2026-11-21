@@ -1,0 +1,18 @@
+<app-bg></app-bg>
+
+<div class="biblia-view">
+  <!-- voltar para a homepage, canto superior direito -->
+  <div class="fab-top">
+    <a class="fab" routerLink="/" title="Voltar ao início">
+      <app-icon name="back"></app-icon><span>Início</span>
+    </a>
+  </div>
+
+  <nav class="nav">
+    <a routerLink="/biblia" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }">Hoje</a>
+    <a routerLink="/biblia/progresso" routerLinkActive="on">Progresso</a>
+    <a routerLink="/biblia/tabela" routerLinkActive="on">Tabela</a>
+  </nav>
+
+  <router-outlet />
+</div>

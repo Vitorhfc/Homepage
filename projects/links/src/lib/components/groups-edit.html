@@ -1,0 +1,60 @@
+<app-bg></app-bg>
+
+<div class="ed">
+  <div class="ed-grupo">
+    @if (!store.canWrite()) {
+      <p class="status">
+        Para editar, preencha <code>appsScriptUrl</code> e <code>token</code> em
+        <code>projects/app/src/environments/secrets.ts</code>.
+      </p>
+    } @else {
+      <div class="box">
+        <h2>Grupos</h2>
+        <div class="dica">
+          Ao trocar a cor de um grupo, ela é gravada em todos os links dele na planilha.
+        </div>
+
+        @if (store.error()) {
+          <p class="status err">{{ store.error() }}</p>
+        }
+
+        <div id="lista-grupos">
+          @for (l of linhas(); track l.nome) {
+            <div class="grp" [class.busy]="gravando() === l.nome" [style.--c]="corDa(l)">
+              <input
+                type="color"
+                class="pick"
+                title="Escolher cor"
+                [value]="hexDa(l)"
+                (input)="previa(l.nome, $any($event.target).value)"
+                (change)="confirmar(l.nome, l.cor, $any($event.target).value)"
+              />
+              <div class="gname" [title]="l.nome">{{ l.nome }}</div>
+              <div class="gcount">{{ l.count }} link{{ l.count > 1 ? 's' : '' }}</div>
+              <button
+                type="button"
+                class="ibtn rnd"
+                title="Cor aleatória"
+                (click)="sortear(l.nome, l.cor)"
+              >
+                <app-icon name="dice"></app-icon>
+              </button>
+              <span class="gstate" [class.err]="erroEm(l.nome)">{{ estadoDa(l.nome) }}</span>
+            </div>
+          } @empty {
+            <div class="vazio">
+              {{ store.loaded() ? 'Nenhum grupo ainda — crie um ao adicionar um link.' : 'Carregando…' }}
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- navegação, canto inferior esquerdo -->
+<div class="fabs">
+  <a class="fab" routerLink="/" title="Voltar ao início"><b>←</b><span>Início</span></a>
+  <a class="fab" routerLink="/editar/links" title="Editar links"><b>⇄</b><span>Editar links</span></a>
+  <button class="fab" type="button" title="Recarregar" (click)="store.load(true)">⟳<span>Recarregar</span></button>
+</div>

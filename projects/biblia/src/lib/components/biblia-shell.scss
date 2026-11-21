@@ -1,0 +1,460 @@
+/* ============================================================
+   BIBLIA SHELL — os estilos compartilhados das três telas
+   Padrão visual da homepage: mesmos tokens, mesma camada de fundo,
+   mesmos botões flutuantes. Diferença: a grade e a luz do horizonte
+   são douradas (tom de leitura/pergaminho) e os títulos são serifados.
+
+   Tudo aqui é prefixado por `.biblia-view` e o componente usa
+   ViewEncapsulation.None — uma cópia no documento, sem vazar para as
+   telas de links.
+   ============================================================ */
+
+.biblia-view {
+  /* marcadores da planilha + tipografia do módulo */
+  --red: #ff8f82;
+  --blue: #7fb2ff;
+  --ok: #8fd6b0;
+  --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+
+  /* grade em perspectiva — mesmo padrão, cor dourada e célula maior */
+  --mesh: rgba(226, 180, 112, 0.18);
+  --mesh-size: 82px;
+  --mesh-h: 82%;
+  --mesh-tilt: 62deg;
+  --mesh-speed: 30s;
+
+  /* luzes do fundo */
+  --glow-a: rgba(176, 120, 52, 0.16);
+  --glow-pos-a: 50% -14%;
+  --glow-size-a: 1100px 620px;
+  --glow-stop-a: 62%;
+  --glow-b: rgba(94, 114, 255, 0.14);
+  --glow-pos-b: 12% 6%;
+  --glow-size-b: 1000px 640px;
+  --glow-stop-b: 60%;
+  --glow-c: rgba(226, 180, 112, 0.1);
+  --glow-pos-c: 50% 116%;
+  --glow-size-c: 1100px 420px;
+  --glow-stop-c: 66%;
+
+  /* orbes desfocados */
+  --orb-a: #3d5afe;
+  --orb-a-op: 0.3;
+  --orb-b: #c98b3d;
+  --orb-b-op: 0.26;
+  --orb-c: #9c4dff;
+  --orb-c-op: 0.13;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: 22px 20px 120px;
+  box-sizing: border-box;
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+
+  /* ---------- navegação interna ---------- */
+  .nav {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    margin: 8px 0 34px;
+    border-radius: 999px;
+    background: var(--glass);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+
+    a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      transition: 0.2s;
+
+      &:hover {
+        color: var(--text);
+        background: var(--glass-hi);
+      }
+      &.on {
+        color: #0a0c11;
+        background: var(--accent);
+        font-weight: 600;
+      }
+    }
+  }
+
+  /* ---------- área central ---------- */
+  main {
+    width: 100%;
+    max-width: 680px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+
+    &.top {
+      justify-content: flex-start;
+      gap: 36px;
+      padding-top: 12px;
+    }
+    &.wide {
+      max-width: 980px;
+    }
+    &.top h1 {
+      font: 300 38px var(--serif);
+      margin: 0 0 22px;
+    }
+  }
+
+  .muted {
+    color: var(--muted);
+  }
+  .err {
+    color: var(--danger);
+    font-size: 14px;
+    margin-top: 16px;
+  }
+  /* aviso discreto da sincronização automática (cache velho, edição em andamento) */
+  .sync {
+    font-size: 12px;
+    color: var(--muted);
+    opacity: 0.8;
+    margin: 14px 0 0;
+    text-align:center;
+  }
+  .status {
+    text-align: center;
+    color: var(--muted);
+    padding: 50px 0;
+    font-size: 14px;
+  }
+
+  /* ---------- tela "Hoje" ---------- */
+  .dia {
+    font-size: 12.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 22px;
+  }
+  .livro {
+    font: 300 clamp(46px, 11vw, 92px) / 1.02 var(--serif);
+    letter-spacing: -0.02em;
+    margin: 0 0 12px;
+    text-wrap: balance;
+  }
+  .cap {
+    font: 300 clamp(26px, 6vw, 42px) / 1.1 var(--serif);
+    font-style: italic;
+    color: var(--muted);
+    margin: 0 0 34px;
+  }
+  .meta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 34px;
+  }
+  .prog {
+    width: 220px;
+    margin-top: 52px;
+
+    p {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 10px 0 0;
+    }
+  }
+  .ok {
+    animation: biblia-pop 0.5s ease;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    color: var(--muted);
+    padding: 6px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--glass);
+
+    i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    &.r i {
+      background: var(--red);
+      box-shadow: 0 0 0.7em var(--red);
+    }
+    &.b i {
+      background: var(--blue);
+      box-shadow: 0 0 0.7em var(--blue);
+    }
+  }
+
+  .btn {
+    font: 600 14px var(--sans);
+    border: 0;
+    cursor: pointer;
+    border-radius: 999px;
+    padding: 12px 28px;
+    background: var(--accent);
+    color: #0a0c11;
+    transition:
+      filter 0.2s,
+      transform 0.15s;
+
+    &:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+    &:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+    &.ghost {
+      background: var(--glass);
+      color: var(--text);
+      border: 1px solid var(--line);
+      padding: 9px 18px;
+      font-size: 13.5px;
+
+      &:hover {
+        background: var(--glass-hi);
+      }
+    }
+  }
+
+  /* ---------- barras ---------- */
+  .bar {
+    height: 6px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+
+    > span {
+      display: block;
+      height: 100%;
+      border-radius: 9px;
+      background: var(--accent);
+      transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    &.r > span {
+      background: var(--red);
+    }
+    &.b > span {
+      background: var(--blue);
+    }
+  }
+
+  /* ---------- tela "Progresso" ---------- */
+  .big {
+    font: 300 clamp(64px, 14vw, 116px) / 1 var(--serif);
+    letter-spacing: -0.03em;
+
+    small {
+      font-size: 0.35em;
+      color: var(--muted);
+    }
+  }
+  .grid3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    width: 100%;
+  }
+  .box {
+    background: var(--glass);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow:
+      0 14px 34px rgba(0, 0, 0, 0.38),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    text-align: left;
+
+    span {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    b {
+      display: block;
+      font: 300 34px var(--serif);
+      margin: 6px 0 14px;
+    }
+  }
+  .livros {
+    width: 100%;
+    text-align: left;
+    display: grid;
+    gap: 14px;
+
+    h3 {
+      font: 400 22px var(--serif);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 0 0 14px;
+
+      em {
+        font: 400 12.5px var(--sans);
+        font-style: normal;
+        color: var(--muted);
+      }
+    }
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .chip {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+
+    &.l {
+      background: rgba(143, 214, 176, 0.13);
+      border-color: transparent;
+      color: var(--ok);
+    }
+  }
+  @media (max-width: 560px) {
+    .grid3 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ---------- tela "Tabela" ---------- */
+  .wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--glass);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 720px;
+  }
+  th {
+    font: 600 11.5px var(--sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 16px 12px;
+    text-align: center;
+  }
+  td {
+    padding: 6px;
+    border-top: 1px solid var(--line);
+
+    input,
+    select {
+      width: 100%;
+      font: 400 14px var(--sans);
+      color: var(--text);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 9px 10px;
+      text-align: center;
+      appearance: none;
+      outline: none;
+    }
+    input:hover,
+    select:hover {
+      border-color: var(--line);
+    }
+    input:focus,
+    select:focus {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(138, 164, 255, 0.55);
+    }
+    select option {
+      background: #181b22;
+      color: var(--text);
+    }
+    select.sim {
+      &.r {
+        color: var(--red);
+      }
+      &.b {
+        color: var(--blue);
+      }
+      &.l {
+        color: var(--ok);
+      }
+    }
+    &.ac {
+      white-space: nowrap;
+      width: 150px;
+    }
+  }
+  tr.dirty {
+    background: rgba(138, 164, 255, 0.06);
+
+    .mini.save {
+      visibility: visible;
+    }
+  }
+  .mini {
+    font: 400 13px var(--sans);
+    background: none;
+    border: 0;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 8px;
+
+    &:hover {
+      color: var(--text);
+    }
+    &.save {
+      color: var(--text);
+      visibility: hidden;
+    }
+  }
+}
+
+@keyframes biblia-pop {
+  from {
+    transform: scale(0.97);
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .biblia-view {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}

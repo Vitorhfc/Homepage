@@ -1,0 +1,40 @@
+<main class="top wide">
+  @if (store.error()) {
+    <p class="err">Erro ao carregar: {{ store.error() }}</p>
+  } @else {
+    <div>
+      <div class="big">{{ percentual() }}<small>%</small></div>
+      <p class="muted">{{ store.lidos() }} lidos · {{ pendentes() }} pendentes</p>
+    </div>
+
+    <div class="grid3">
+      @for (s of porMarcador(); track s.rotulo) {
+        <div class="box">
+          <span>{{ s.rotulo }}</span>
+          <b>{{ s.lidos }}<small class="muted"> / {{ s.total }}</small></b>
+          <div class="bar" [class]="s.cor">
+            <span [style.width.%]="s.percentual"></span>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="livros">
+      @for (l of porLivro(); track l.nome) {
+        <div class="box">
+          <h3>{{ l.nome }}<em>{{ l.lidos }} de {{ l.total }}</em></h3>
+          <div class="bar"><span [style.width.%]="l.percentual"></span></div>
+          <div class="chips">
+            @for (c of l.capitulos; track c.nome) {
+              <span class="chip" [class.l]="c.lido">{{ c.nome }}</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (aviso()) {
+      <p class="sync">{{ aviso() }}</p>
+    }
+  }
+</main>
